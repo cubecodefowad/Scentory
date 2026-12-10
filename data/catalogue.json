@@ -1,0 +1,611 @@
+{
+  "meta": {
+    "name": "Scentory demo catalogue",
+    "sourceVersion": "demo-2026.10",
+    "note": "Catalogue-shaped sample data used before the licensed FragDB dataset is ingested. Notes and accords reflect published product information. No ratings, reviews, prices or availability are included."
+  },
+  "fragrances": [
+    {
+      "id": "dior-sauvage-edp",
+      "name": "Sauvage Eau de Parfum",
+      "brand": "Dior",
+      "concentration": "Eau de Parfum",
+      "year": 2017,
+      "perfumer": "François Demachy",
+      "family": "Aromatic Fougère",
+      "gender": "Men",
+      "description": "A radiant aromatic fougère built on bergamot and black pepper over a warm ambroxan and vanilla base.",
+      "notes": {
+        "top": ["Bergamot", "Black Pepper", "Lavender"],
+        "heart": ["Star Anise", "Nutmeg", "Sichuan Pepper"],
+        "base": ["Ambroxan", "Vanilla", "Patchouli", "Cedar"]
+      },
+      "accords": [
+        { "name": "Fresh Spicy", "weight": 92 },
+        { "name": "Aromatic", "weight": 84 },
+        { "name": "Citrus", "weight": 68 },
+        { "name": "Woody", "weight": 54 },
+        { "name": "Amber", "weight": 46 }
+      ]
+    },
+    {
+      "id": "tom-ford-tobacco-vanille",
+      "name": "Tobacco Vanille",
+      "brand": "Tom Ford",
+      "concentration": "Eau de Parfum",
+      "year": 2007,
+      "perfumer": "Olivier Gillotin",
+      "family": "Amber Spicy",
+      "gender": "Unisex",
+      "description": "Cured tobacco leaf and spice wrapped around vanilla, tonka bean and dried fruit.",
+      "notes": {
+        "top": ["Tobacco Leaf", "Spicy Notes"],
+        "heart": ["Tobacco Flower", "Vanilla", "Tonka Bean", "Cocoa"],
+        "base": ["Dried Fruits", "Woody Notes"]
+      },
+      "accords": [
+        { "name": "Tobacco", "weight": 96 },
+        { "name": "Sweet", "weight": 80 },
+        { "name": "Vanilla", "weight": 78 },
+        { "name": "Warm Spicy", "weight": 62 },
+        { "name": "Woody", "weight": 40 }
+      ]
+    },
+    {
+      "id": "creed-aventus",
+      "name": "Aventus",
+      "brand": "Creed",
+      "concentration": "Eau de Parfum",
+      "year": 2010,
+      "perfumer": "Olivier Creed",
+      "family": "Fruity Chypre",
+      "gender": "Men",
+      "description": "Fruit and birch smoke over moss and ambergris, built as a confident daytime signature.",
+      "notes": {
+        "top": ["Pineapple", "Bergamot", "Blackcurrant", "Apple"],
+        "heart": ["Birch", "Patchouli", "Jasmine", "Rose"],
+        "base": ["Musk", "Oakmoss", "Ambergris", "Vanilla"]
+      },
+      "accords": [
+        { "name": "Fruity", "weight": 88 },
+        { "name": "Woody", "weight": 80 },
+        { "name": "Smoky", "weight": 52 },
+        { "name": "Fresh", "weight": 48 },
+        { "name": "Mossy", "weight": 44 }
+      ]
+    },
+    {
+      "id": "le-labo-santal-33",
+      "name": "Santal 33",
+      "brand": "Le Labo",
+      "concentration": "Eau de Parfum",
+      "year": 2011,
+      "perfumer": "Frank Voelkl",
+      "family": "Woody",
+      "gender": "Unisex",
+      "description": "Dry sandalwood, cardamom and iris over leather and cedar — a wide, still room.",
+      "notes": {
+        "top": ["Violet", "Cardamom"],
+        "heart": ["Iris", "Sandalwood", "Leather"],
+        "base": ["Cedarwood", "Amber", "Musk"]
+      },
+      "accords": [
+        { "name": "Woody", "weight": 92 },
+        { "name": "Powdery", "weight": 70 },
+        { "name": "Leather", "weight": 58 },
+        { "name": "Musky", "weight": 52 },
+        { "name": "Warm Spicy", "weight": 38 }
+      ]
+    },
+    {
+      "id": "replica-by-the-fireplace",
+      "name": "By the Fireplace",
+      "brand": "Maison Margiela",
+      "concentration": "Eau de Toilette",
+      "year": 2015,
+      "perfumer": "Marie Salamagne",
+      "family": "Woody Gourmand",
+      "gender": "Unisex",
+      "description": "Chestnut, cade oil and clove smoke softened by vanilla and cashmeran.",
+      "notes": {
+        "top": ["Cloves", "Pink Pepper", "Orange Blossom"],
+        "heart": ["Chestnut", "Guaiac Wood", "Cade Oil"],
+        "base": ["Vanilla", "Peru Balsam", "Cashmeran"]
+      },
+      "accords": [
+        { "name": "Smoky", "weight": 93 },
+        { "name": "Sweet", "weight": 72 },
+        { "name": "Vanilla", "weight": 68 },
+        { "name": "Woody", "weight": 60 },
+        { "name": "Warm Spicy", "weight": 50 }
+      ]
+    },
+    {
+      "id": "chanel-bleu-edp",
+      "name": "Bleu de Chanel",
+      "brand": "Chanel",
+      "concentration": "Eau de Parfum",
+      "year": 2014,
+      "perfumer": "Jacques Polge",
+      "family": "Aromatic Woody",
+      "gender": "Men",
+      "description": "Grapefruit and mint held over dry cedar, incense and amber.",
+      "notes": {
+        "top": ["Grapefruit", "Lemon", "Mint", "Pink Pepper"],
+        "heart": ["Ginger", "Nutmeg", "Jasmine", "Incense"],
+        "base": ["Amber", "Cedar", "Sandalwood", "Patchouli"]
+      },
+      "accords": [
+        { "name": "Citrus", "weight": 80 },
+        { "name": "Woody", "weight": 78 },
+        { "name": "Aromatic", "weight": 62 },
+        { "name": "Incense", "weight": 55 },
+        { "name": "Amber", "weight": 48 }
+      ]
+    },
+    {
+      "id": "guerlain-shalimar",
+      "name": "Shalimar",
+      "brand": "Guerlain",
+      "concentration": "Eau de Parfum",
+      "year": 1925,
+      "perfumer": "Jacques Guerlain",
+      "family": "Amber",
+      "gender": "Women",
+      "description": "Bergamot over iris, vanilla, incense and leather — the original oriental.",
+      "notes": {
+        "top": ["Bergamot", "Lemon", "Mandarin"],
+        "heart": ["Iris", "Jasmine", "Rose", "Vetiver"],
+        "base": ["Vanilla", "Tonka Bean", "Incense", "Opoponax", "Leather"]
+      },
+      "accords": [
+        { "name": "Vanilla", "weight": 88 },
+        { "name": "Powdery", "weight": 80 },
+        { "name": "Amber", "weight": 62 },
+        { "name": "Balsamic", "weight": 58 },
+        { "name": "Leather", "weight": 52 },
+        { "name": "Citrus", "weight": 42 }
+      ]
+    },
+    {
+      "id": "serge-lutens-chergui",
+      "name": "Chergui",
+      "brand": "Serge Lutens",
+      "concentration": "Eau de Parfum",
+      "year": 2003,
+      "perfumer": "Christopher Sheldrake",
+      "family": "Amber Spicy",
+      "gender": "Unisex",
+      "description": "Honeyed hay and tobacco leaf over amber, sandalwood and incense.",
+      "notes": {
+        "top": ["Honey", "Iris", "Rose"],
+        "heart": ["Hay", "Tobacco Leaf", "Tonka Bean", "Amber"],
+        "base": ["Sandalwood", "Incense", "Musk"]
+      },
+      "accords": [
+        { "name": "Tobacco", "weight": 86 },
+        { "name": "Honey", "weight": 82 },
+        { "name": "Sweet", "weight": 70 },
+        { "name": "Powdery", "weight": 60 },
+        { "name": "Incense", "weight": 56 },
+        { "name": "Amber", "weight": 54 }
+      ]
+    },
+    {
+      "id": "nishane-hacivat",
+      "name": "Hacivat",
+      "brand": "Nishane",
+      "concentration": "Extrait de Parfum",
+      "year": 2017,
+      "perfumer": "Jorge Lee",
+      "family": "Fruity Woody",
+      "gender": "Unisex",
+      "description": "Pineapple and grapefruit over cedar, patchouli and oakmoss — Aventus-adjacent and brighter.",
+      "notes": {
+        "top": ["Pineapple", "Bergamot", "Grapefruit"],
+        "heart": ["Jasmine", "Cedarwood"],
+        "base": ["Patchouli", "Vetiver", "Oakmoss", "Musk"]
+      },
+      "accords": [
+        { "name": "Fruity", "weight": 86 },
+        { "name": "Woody", "weight": 78 },
+        { "name": "Fresh", "weight": 62 },
+        { "name": "Mossy", "weight": 54 },
+        { "name": "Citrus", "weight": 48 }
+      ]
+    },
+    {
+      "id": "xerjoff-naxos",
+      "name": "Naxos",
+      "brand": "Xerjoff",
+      "concentration": "Eau de Parfum",
+      "year": 2015,
+      "perfumer": null,
+      "family": "Aromatic Spicy",
+      "gender": "Unisex",
+      "description": "Lavender and bergamot cut through honey, cinnamon and tobacco leaf.",
+      "notes": {
+        "top": ["Bergamot", "Lemon", "Lavender"],
+        "heart": ["Jasmine", "Cinnamon", "Honey"],
+        "base": ["Tobacco", "Tonka Bean", "Vanilla", "Cashmere Wood"]
+      },
+      "accords": [
+        { "name": "Honey", "weight": 84 },
+        { "name": "Tobacco", "weight": 74 },
+        { "name": "Aromatic", "weight": 70 },
+        { "name": "Sweet", "weight": 64 },
+        { "name": "Vanilla", "weight": 60 },
+        { "name": "Warm Spicy", "weight": 56 }
+      ]
+    },
+    {
+      "id": "pdm-layton",
+      "name": "Layton",
+      "brand": "Parfums de Marly",
+      "concentration": "Eau de Parfum",
+      "year": 2016,
+      "perfumer": "Hamid Merati-Kashani",
+      "family": "Amber Fougère",
+      "gender": "Unisex",
+      "description": "Apple and lavender over geranium, cardamom and a creamy vanilla-sandalwood base.",
+      "notes": {
+        "top": ["Apple", "Bergamot", "Lavender", "Mandarin"],
+        "heart": ["Geranium", "Violet", "Jasmine", "Cardamom"],
+        "base": ["Vanilla", "Sandalwood", "Patchouli", "Guaiac Wood", "Pepper"]
+      },
+      "accords": [
+        { "name": "Sweet", "weight": 78 },
+        { "name": "Aromatic", "weight": 74 },
+        { "name": "Vanilla", "weight": 70 },
+        { "name": "Warm Spicy", "weight": 58 },
+        { "name": "Woody", "weight": 54 }
+      ]
+    },
+    {
+      "id": "kilian-angels-share",
+      "name": "Angels' Share",
+      "brand": "Kilian",
+      "concentration": "Eau de Parfum",
+      "year": 2020,
+      "perfumer": "Benoist Lapouza",
+      "family": "Amber Vanilla",
+      "gender": "Unisex",
+      "description": "Cognac and cinnamon over oak, tonka and praline.",
+      "notes": {
+        "top": ["Cognac"],
+        "heart": ["Cinnamon", "Oak", "Tonka Bean"],
+        "base": ["Praline", "Vanilla", "Sandalwood"]
+      },
+      "accords": [
+        { "name": "Boozy", "weight": 88 },
+        { "name": "Sweet", "weight": 78 },
+        { "name": "Cinnamon", "weight": 72 },
+        { "name": "Vanilla", "weight": 68 },
+        { "name": "Woody", "weight": 44 }
+      ]
+    },
+    {
+      "id": "diptyque-philosykos",
+      "name": "Philosykos",
+      "brand": "Diptyque",
+      "concentration": "Eau de Toilette",
+      "year": 1996,
+      "perfumer": "Olivia Giacobetti",
+      "family": "Green Woody",
+      "gender": "Unisex",
+      "description": "The whole fig tree: green leaf, sap and fruit over cedar and a milky coconut drydown.",
+      "notes": {
+        "top": ["Fig Leaf", "Fig", "Black Pepper"],
+        "heart": ["Fig Tree Sap", "Coconut"],
+        "base": ["White Cedar", "Musk"]
+      },
+      "accords": [
+        { "name": "Green", "weight": 90 },
+        { "name": "Coconut", "weight": 58 },
+        { "name": "Woody", "weight": 56 },
+        { "name": "Fruity", "weight": 44 },
+        { "name": "Musky", "weight": 40 }
+      ]
+    },
+    {
+      "id": "hermes-terre-dhermes",
+      "name": "Terre d'Hermès",
+      "brand": "Hermès",
+      "concentration": "Eau de Toilette",
+      "year": 2006,
+      "perfumer": "Jean-Claude Ellena",
+      "family": "Woody Spicy",
+      "gender": "Men",
+      "description": "Orange peel and pepper over flint, vetiver and cedar — dry, mineral, grounded.",
+      "notes": {
+        "top": ["Orange", "Grapefruit"],
+        "heart": ["Pepper", "Geranium", "Flint"],
+        "base": ["Vetiver", "Cedar", "Patchouli", "Benzoin"]
+      },
+      "accords": [
+        { "name": "Citrus", "weight": 78 },
+        { "name": "Woody", "weight": 76 },
+        { "name": "Earthy", "weight": 66 },
+        { "name": "Mineral", "weight": 54 },
+        { "name": "Warm Spicy", "weight": 44 }
+      ]
+    },
+    {
+      "id": "amouage-interlude-man",
+      "name": "Interlude Man",
+      "brand": "Amouage",
+      "concentration": "Eau de Parfum",
+      "year": 2012,
+      "perfumer": "Pierre Negrin",
+      "family": "Amber Woody",
+      "gender": "Men",
+      "description": "Oregano and pimento over frankincense, myrrh, leather and oud — dense and smoky.",
+      "notes": {
+        "top": ["Bergamot", "Oregano", "Pimento"],
+        "heart": ["Amber", "Frankincense", "Cistus", "Myrrh"],
+        "base": ["Leather", "Oud", "Patchouli", "Sandalwood", "Musk"]
+      },
+      "accords": [
+        { "name": "Smoky", "weight": 93 },
+        { "name": "Incense", "weight": 88 },
+        { "name": "Leather", "weight": 72 },
+        { "name": "Resinous", "weight": 68 },
+        { "name": "Amber", "weight": 62 },
+        { "name": "Woody", "weight": 58 }
+      ]
+    },
+    {
+      "id": "byredo-gypsy-water",
+      "name": "Gypsy Water",
+      "brand": "Byredo",
+      "concentration": "Eau de Parfum",
+      "year": 2008,
+      "perfumer": "Jérôme Epinette",
+      "family": "Woody Aromatic",
+      "gender": "Unisex",
+      "description": "Juniper and pine over incense, orris and a soft amber-vanilla base.",
+      "notes": {
+        "top": ["Bergamot", "Lemon", "Pepper", "Juniper"],
+        "heart": ["Incense", "Pine Needles", "Orris"],
+        "base": ["Amber", "Vanilla", "Sandalwood"]
+      },
+      "accords": [
+        { "name": "Aromatic", "weight": 80 },
+        { "name": "Woody", "weight": 72 },
+        { "name": "Fresh", "weight": 60 },
+        { "name": "Incense", "weight": 54 },
+        { "name": "Vanilla", "weight": 42 }
+      ]
+    },
+    {
+      "id": "acqua-di-parma-colonia",
+      "name": "Colonia",
+      "brand": "Acqua di Parma",
+      "concentration": "Eau de Cologne",
+      "year": 1916,
+      "perfumer": null,
+      "family": "Citrus Aromatic",
+      "gender": "Unisex",
+      "description": "Lemon, bergamot and lavender over rose, cedar and vetiver — a bright classic cologne.",
+      "notes": {
+        "top": ["Lemon", "Bergamot", "Orange", "Lavender"],
+        "heart": ["Rose", "Verbena"],
+        "base": ["Cedar", "Vetiver", "Patchouli", "Sandalwood", "Musk", "Amber"]
+      },
+      "accords": [
+        { "name": "Citrus", "weight": 94 },
+        { "name": "Aromatic", "weight": 76 },
+        { "name": "Fresh", "weight": 70 },
+        { "name": "Woody", "weight": 46 }
+      ]
+    },
+    {
+      "id": "ysl-libre",
+      "name": "Libre",
+      "brand": "Yves Saint Laurent",
+      "concentration": "Eau de Parfum",
+      "year": 2019,
+      "perfumer": "Anne Flipo, Carlos Benaïm",
+      "family": "Floral Amber",
+      "gender": "Women",
+      "description": "Lavender and mandarin over orange blossom and jasmine on vanilla and cedar.",
+      "notes": {
+        "top": ["Lavender", "Mandarin", "Blackcurrant"],
+        "heart": ["Orange Blossom", "Jasmine"],
+        "base": ["Vanilla", "Cedar", "Musk", "Ambergris"]
+      },
+      "accords": [
+        { "name": "Floral", "weight": 78 },
+        { "name": "Aromatic", "weight": 72 },
+        { "name": "Vanilla", "weight": 66 },
+        { "name": "Sweet", "weight": 58 },
+        { "name": "Citrus", "weight": 50 }
+      ]
+    },
+    {
+      "id": "dior-homme-intense",
+      "name": "Dior Homme Intense",
+      "brand": "Dior",
+      "concentration": "Eau de Parfum",
+      "year": 2011,
+      "perfumer": "François Demachy",
+      "family": "Iris Woody",
+      "gender": "Men",
+      "description": "Powdered iris and lavender over pear, leather and a soft vanilla-amber base.",
+      "notes": {
+        "top": ["Lavender", "Iris", "Ambrette"],
+        "heart": ["Pear", "Violet", "Leather"],
+        "base": ["Vanilla", "Cedar", "Amber", "Musk"]
+      },
+      "accords": [
+        { "name": "Powdery", "weight": 86 },
+        { "name": "Woody", "weight": 58 },
+        { "name": "Vanilla", "weight": 60 },
+        { "name": "Leather", "weight": 46 },
+        { "name": "Musky", "weight": 42 }
+      ]
+    },
+    {
+      "id": "fm-portrait-of-a-lady",
+      "name": "Portrait of a Lady",
+      "brand": "Frédéric Malle",
+      "concentration": "Eau de Parfum",
+      "year": 2010,
+      "perfumer": "Dominique Ropion",
+      "family": "Rose Amber",
+      "gender": "Women",
+      "description": "Turkish rose over a dark patchouli, clove and incense heart, finished with sandalwood and amber.",
+      "notes": {
+        "top": ["Rose", "Blackcurrant", "Raspberry"],
+        "heart": ["Clove", "Patchouli", "Incense"],
+        "base": ["Sandalwood", "Amber", "Benzoin", "Musk"]
+      },
+      "accords": [
+        { "name": "Rose", "weight": 92 },
+        { "name": "Patchouli", "weight": 80 },
+        { "name": "Warm Spicy", "weight": 66 },
+        { "name": "Amber", "weight": 62 },
+        { "name": "Incense", "weight": 54 }
+      ]
+    },
+    {
+      "id": "aesop-hwyl",
+      "name": "Hwyl",
+      "brand": "Aesop",
+      "concentration": "Eau de Parfum",
+      "year": 2017,
+      "perfumer": "Barnabé Fillion",
+      "family": "Woody Green",
+      "gender": "Unisex",
+      "description": "Cypress and vetiver over moss, frankincense and cedar — a damp forest, not a bonfire.",
+      "notes": {
+        "top": ["Cypress", "Geranium"],
+        "heart": ["Vetiver", "Frankincense", "Moss"],
+        "base": ["Incense", "Cedar", "Musk"]
+      },
+      "accords": [
+        { "name": "Green", "weight": 76 },
+        { "name": "Smoky", "weight": 70 },
+        { "name": "Woody", "weight": 66 },
+        { "name": "Incense", "weight": 60 },
+        { "name": "Earthy", "weight": 50 }
+      ]
+    },
+    {
+      "id": "al-haramain-amber-oud-gold",
+      "name": "Amber Oud Gold Edition",
+      "brand": "Al Haramain",
+      "concentration": "Eau de Parfum",
+      "year": 2018,
+      "perfumer": null,
+      "family": "Amber Woody",
+      "gender": "Unisex",
+      "description": "Bergamot and green notes over rose, amber and oud, softened with vanilla and musk.",
+      "notes": {
+        "top": ["Bergamot", "Green Notes"],
+        "heart": ["Rose", "Amber", "Oud"],
+        "base": ["Vanilla", "Woods", "Musk"]
+      },
+      "accords": [
+        { "name": "Amber", "weight": 84 },
+        { "name": "Sweet", "weight": 70 },
+        { "name": "Woody", "weight": 68 },
+        { "name": "Rose", "weight": 60 },
+        { "name": "Oud", "weight": 58 },
+        { "name": "Vanilla", "weight": 54 }
+      ]
+    },
+    {
+      "id": "chanel-coco-mademoiselle",
+      "name": "Coco Mademoiselle",
+      "brand": "Chanel",
+      "concentration": "Eau de Parfum",
+      "year": 2001,
+      "perfumer": "Jacques Polge",
+      "family": "Floral Amber",
+      "gender": "Women",
+      "description": "Orange and lychee over rose and jasmine, with patchouli, vetiver and vanilla underneath.",
+      "notes": {
+        "top": ["Orange", "Bergamot", "Lychee"],
+        "heart": ["Rose", "Jasmine", "Mimosa"],
+        "base": ["Patchouli", "Vetiver", "Vanilla", "Tonka Bean", "White Musk"]
+      },
+      "accords": [
+        { "name": "Floral", "weight": 78 },
+        { "name": "Patchouli", "weight": 72 },
+        { "name": "Citrus", "weight": 64 },
+        { "name": "Vanilla", "weight": 54 },
+        { "name": "Sweet", "weight": 48 }
+      ]
+    },
+    {
+      "id": "amouage-reflection-man",
+      "name": "Reflection Man",
+      "brand": "Amouage",
+      "concentration": "Eau de Parfum",
+      "year": 2007,
+      "perfumer": "Lucas Sieuzac",
+      "family": "Floral Woody",
+      "gender": "Men",
+      "description": "Rosemary and neroli over jasmine, orris and ylang on sandalwood, vetiver and musk.",
+      "notes": {
+        "top": ["Rosemary", "Pimento", "Neroli"],
+        "heart": ["Jasmine", "Orris", "Ylang-Ylang"],
+        "base": ["Sandalwood", "Vetiver", "Patchouli", "Musk"]
+      },
+      "accords": [
+        { "name": "Floral", "weight": 74 },
+        { "name": "Woody", "weight": 68 },
+        { "name": "Aromatic", "weight": 62 },
+        { "name": "Musky", "weight": 54 },
+        { "name": "Powdery", "weight": 44 }
+      ]
+    },
+    {
+      "id": "dior-jadore",
+      "name": "J'adore",
+      "brand": "Dior",
+      "concentration": "Eau de Parfum",
+      "year": 1999,
+      "perfumer": "Calice Becker",
+      "family": "Floral Bouquet",
+      "gender": "Women",
+      "description": "A full bouquet of jasmine, rose, ylang and tuberose over musk and cedar.",
+      "notes": {
+        "top": ["Pear", "Melon", "Bergamot", "Mandarin"],
+        "heart": ["Jasmine", "Rose", "Ylang-Ylang", "Tuberose", "Orchid", "Violet"],
+        "base": ["Musk", "Vanilla", "Cedar", "Blackberry"]
+      },
+      "accords": [
+        { "name": "Floral", "weight": 90 },
+        { "name": "Fruity", "weight": 60 },
+        { "name": "Musky", "weight": 54 },
+        { "name": "Sweet", "weight": 44 },
+        { "name": "Citrus", "weight": 40 }
+      ]
+    },
+    {
+      "id": "le-labo-another-13",
+      "name": "Another 13",
+      "brand": "Le Labo",
+      "concentration": "Eau de Parfum",
+      "year": 2010,
+      "perfumer": null,
+      "family": "Musky Woody",
+      "gender": "Unisex",
+      "description": "Ambrette and ambroxan over jasmine, moss and a quiet woody base — skin-close and metallic.",
+      "notes": {
+        "top": ["Ambrette", "Pear"],
+        "heart": ["Jasmine", "Ambroxan"],
+        "base": ["Moss", "Woody Notes", "Musk"]
+      },
+      "accords": [
+        { "name": "Musky", "weight": 88 },
+        { "name": "Woody", "weight": 58 },
+        { "name": "Amber", "weight": 54 },
+        { "name": "Fresh", "weight": 46 },
+        { "name": "Mossy", "weight": 40 }
+      ]
+    }
+  ]
+}
