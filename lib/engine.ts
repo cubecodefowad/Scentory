@@ -711,10 +711,5 @@ export function explain(item: ScoredFragrance, requirements: Requirements) {
     );
   }
 
-  const missingNotes = item.notesMissed;
-  if (missingNotes.length > 0) {
-    drawbacks.push(`Missing requested notes: ${missingNotes.join(", ")}.`);
-  }
-
   return { reasons, drawbacks };
 }
