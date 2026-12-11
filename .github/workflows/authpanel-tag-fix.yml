@@ -1,0 +1,20 @@
+name: authpanel-tag-fix
+on:
+  push:
+    branches: [main]
+    paths: [components/AuthPanel.tsx]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix closing tag case
+        run: |
+          sed -i 's#</link>#</Link>#g' components/AuthPanel.tsx
+          git diff --quiet && exit 0
+          git config user.name buffy
+          git config user.email buffy@freebuff.com
+          git commit -am "Fix JSX closing tag case in AuthPanel"
+          git push
