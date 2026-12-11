@@ -1,0 +1,150 @@
+import { CATALOGUE, notesOf } from "./catalogue";
+import {
+  ATTRIBUTE_GROUPS,
+  explain,
+  groupStrength,
+  parseRequirements,
+  recommend,
+  scoreFragrance,
+} from "./engine";
+import { clarifyChips, composeIntro, followUpChips } from "./narration";
+import { priceView } from "./pricing";
+import type { Fragrance, Preferences, Recommendation, Requirements } from "./types";
+
+/** One turn of the conversation, as sent by the browser. */
+export type ConsultTurn = { role: "user" | "assistant"; content: string };
+
+/** The strict shape Gemini must return from the classification step. */
+export type Classification = {
+  notes: string[];
+  excludeNotes: string[];
+  accords: string[];
+  excludeAccords: string[];
+  families: string[];
+  seasons: string[];
+  occasions: string[];
+  gender: string | null;
+  concentration: string | null;
+  maxBudgetSar: number | null;
+  region: string | null;
+  brands: string[];
+  wishes: string;
+  needsFollowUp: boolean;
+  followUpQuestion: string | null;
+  avoidSweet: boolean;
+};
+
+export type ConsultPick = { id: string; reason: string; drawback: string };
+
+export type ConsultAnswer = {
+  mode: "gemini" | "local";
+  intro: string;
+  cards: Recommendation[];
+  followUp: string | null;
+  chips: string[];
+  needsClarification?: boolean;
+};
+
+const SEASONS = ["winter", "spring", "summer", "autumn"];
+const OCCASIONS = ["office", "evening", "date", "daily", "formal", "summer", "gym"];
+
+export function emptyClassification(): Classification {
+  return {
+    notes: [],
+    excludeNotes: [],
+    accords: [],
+    excludeAccords: [],
+    families: [],
+    seasons: [],
+    occasions: [],
+    gender: null,
+    concentration: null,
+    maxBudgetSar: null,
+    region: null,
+    brands: [],
+    wishes: "",
+    needsFollowUp: false,
+    followUpQuestion: null,
+    avoidSweet: false,
+  };
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function strings(value: unknown, limit = 12): string[] {
+  if (!Array.isArray(value)) return [];
+  return Array.from(
+    new Set(
+      value
+        .map((entry) => text(entry))
+        .filter(Boolean)
+        .slice(0, limit),
+    ),
+  );
+}
+
+function titleCase(value: string): string {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function normalGender(value: unknown): string | null {
+  const raw = text(value).toLowerCase();
+  if (!raw) return null;
+  if (raw.startsWith("men") || raw === "male") return "Men";
+  if (raw.startsWith("women") || raw === "female") return "Women";
+  if (raw.includes("unisex")) return "Unisex";
+  return null;
+}
+
+function normalConcentration(value: unknown): string | null {
+  const raw = text(value).toLowerCase();
+  if (!raw) return null;
+  if (raw.includes("extrait")) return "Extrait de Parfum";
+  if (raw.includes("toilette") || raw === "edt") return "Eau de Toilette";
+  if (raw.includes("cologne") || raw === "edc") return "Eau de Cologne";
+  if (raw === "parfum") return "Parfum";
+  if (raw.includes("parfum") || raw === "edp") return "Eau de Parfum";
+  return null;
+}
+
+export function normaliseClassification(raw: unknown): Classification {
+  const value = (raw ?? {}) as Record<string, unknown>;
+  const followUp = text(value.followUpQuestion);
+  const budget = Number(value.maxBudgetSar);
+  return {
+    notes: strings(value.notes),
+    excludeNotes: strings(value.excludeNotes),
+    accords: strings(value.accords),
+    excludeAccords: strings(value.excludeAccords),
+    families: strings(value.families),
+    seasons: strings(value.seasons)
+      .map((season) => season.toLowerCase())
+      .filter((season) => SEASONS.includes(season)),
+    occasions: strings(value.occasions)
+      .map((occasion) => occasion.toLowerCase())
+      .filter((occasion) => OCCASIONS.includes(occasion)),
+    gender: normalGender(value.gender),
+    concentration: normalConcentration(value.concentration),
+    maxBudgetSar: Number.isFinite(budget) && budget > 0 ? budget : null,
+    region: text(value.region) || null,
+    brands: strings(value.brands),
+    wishes: text(value.wishes),
+    needsFollowUp: value.needsFollowUp === true,
+    followUpQuestion: followUp || null,
+    avoidSweet: value.avoidSweet === true,
+  };
+}
+
+export function isMiddleEast(region: string | null): boolean {
+  return /\b(arab|arabian|gulf|khaleeji|khaleej|middle[ -]eastern)\b/i.test(region ?? "");
+}
+
+/** Turn the classification into the shape the local scorer understands. */
+export function requirementsFrom(
+  classification: Classification,
