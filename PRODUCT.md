@@ -26,6 +26,29 @@ neutral surfaces, hairline rules, one accent colour, a system sans, tabular nume
 
 ## Current build
 
-Web application only. Local-first state (browser storage). Catalogue is a labelled demo dataset
-shaped like the FragDB schema, standing in until the licensed dataset is ingested. Gemini narration
-activates only when a server-side key exists; the ranking engine is deterministic TypeScript.
+Web application only. Local-first state (browser storage).
+
+## Catalogue source
+
+`data/catalogue.json` is imported from the **10ML Fragrance Index**
+(<https://10ml.com/perfume-api>), a free keyless API. The current import holds 2,396 perfumes,
+2,005 of them from Arab or Gulf houses. The source supplies names, houses, notes, accords,
+families, concentration, year, season tags, occasion tags, house country and house type.
+
+The licence is free for commercial use and caching, with a visible credit, "Data: 10ML Fragrance
+Index", linked on Discover and on every fragrance page.
+
+What is still missing, and must not be invented:
+
+- **Ratings and reviews** — the API has none. The review panel keeps its no-evidence state. Real
+  review data arrives in a later piece and can fill the existing slots without a page rewrite.
+- **Prices** — no free source gives a verified SAR price. `lib/pricing.ts` returns a real price when
+  `priceSar` exists, otherwise an estimate from house type and concentration. The UI always marks
+  an estimate with "est. price".
+- **Photos** — the API has none. Bottle art stays generated; no site is scraped.
+
+Re-run the import with `node scripts/import-catalogue.mjs` (add `--refresh` to ignore the local
+cache in `.cache/10ml/`). The browser never calls the API.
+
+Gemini narration activates only when a server-side key exists; the ranking engine is deterministic
+TypeScript.
