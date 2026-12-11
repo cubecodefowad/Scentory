@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+index 949a5be..601c02c 100644
+--- a/README.md
++++ b/README.md
+@@ -82,8 +82,9 @@ Copy `.env.example` to `.env.local` if you want Gemini narration.
+ 
+ | Variable | Purpose |
+ |---|---|
+-| `GEMINI_API_KEY` | Server-side only. Enables narration in `app/api/narrate/route.ts`. |
+-| `GEMINI_FAST_MODEL` | Default `gemini-2.5-flash`. |
++| `GEMINI_API_KEY` | Server-side only. Enables the Gemini consultant in `app/api/consult/route.ts`. |
++| `GEMINI_CONSULT_MODEL` | Default `gemini-2.5-flash`. Model for the two consultant steps. |
++| `GEMINI_FAST_MODEL` | Default `gemini-2.5-flash`. Used by `/api/narrate` and as a fallback model id. |
+ | `GEMINI_PRIMARY_MODEL` | Default `gemini-2.5-pro` (reserved for heavier reasoning). |
+ | `GEMINI_EMBEDDING_MODEL` | Reserved for the future pgvector layer. |
+ 
+@@ -93,16 +94,23 @@ integration exists. Keys never reach the browser.
+ 
+ ## How the consultant works
+ 
+-1. `parseRequirements` turns free text into structured requirements (notes, accords, families,
+-   seasons, occasions, budget, exclusions, similar-to).
+-2. Hard filters run first: owned bottles, disliked notes/accords/families, excluded houses,
+-   concentration, cut, dominant-sweet exclusion, house region.
+-3. `scoreFragrance` ranks with configurable weights: notes 25%, accords 20%, profile 20%,
+-   family 15%, season/occasion 10%. Review sentiment (10%) is excluded without data and the
+-   remaining weights are renormalised. Catalogue season tags are read before accord guesses.
+-4. `explain` builds reasons and drawbacks from matched catalogue fields only.
+-5. Optionally, Gemini rewrites the two-sentence introduction from the retrieved records. If it
+-   fails, times out or has no key, local templates stand.
++1. The browser sends the message and the last six turns to `POST /api/consult`.
++2. **Classification (Gemini).** Gemini turns the message and the recent turns into strict JSON:
++   notes, exclusions, accords, families, seasons, occasions, gender, concentration, a SAR
++   budget, region (Arab or Gulf house), houses and free-text wishes. If the message names
++   nothing rankable, it returns one short follow-up question.
++3. **Hard filters (code).** The server applies every exclusion itself: disliked or excluded
++   notes and accords, brand, season tags, region, gender, concentration, a budget ceiling and
++   the dominant-sweet rule. Gemini never sees a scent that breaks a rule.
++4. **Shortlist.** At most 40 records are scored with the local weights (notes 25%, accords 20%,
++   profile 20%, family 15%, season/occasion 10%) and sent to Gemini with name, house, family,
++   seasons, occasions, accords and key notes.
++5. **Selection (Gemini).** Gemini returns 3 to 5 ids with one reason and one drawback each. The
++   server drops every id that is not in the shortlist, so it cannot invent a perfume. A bad or
++   empty answer is retried once; after that the local engine answers.
++6. **Fallback.** With no key, a timeout (20 s per call), a bad answer or a network error, the
++   deterministic engine from earlier pieces answers. The page labels the answer **Local match**;
++   a Gemini answer is labelled **Chosen by Gemini**.
+ 
+ Budget is parsed but not applied as a filter: the catalogue has no verified prices. The app says
+ so instead of guessing.
+@@ -114,7 +122,7 @@ so instead of guessing.
+ `/layering` · `/purchase` advisor · `/insights` gaps, overlap, spend · `/profile` preferences,
+ data, method · `/onboarding` three-step setup.
+ 
+-API: `GET /api/weather?city=Riyadh`, `POST /api/narrate`.
++API: `GET /api/weather?city=Riyadh`, `POST /api/consult`, `POST /api/narrate`.
+ 
+ ## Design notes
+ 
+@@ -128,4 +136,5 @@ focus states, reduced-motion support, mobile tab bar.
+ - No licensed FragDB data, review analysis, ratings or product photography.
+ - Prices are estimates, clearly labelled, not shop prices. 10ML supplies no price field.
+ - Weather is fetched without a saved location permission; the city is the only input.
+-- Gemini narration is unexercised in this environment because no key was configured.
++- Gemini selection is unexercised in this environment because no key was configured. The
++  fallback path is tested; a keyed run needs `GEMINI_API_KEY`.
