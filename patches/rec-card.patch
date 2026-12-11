@@ -1,0 +1,36 @@
+diff --git a/components/RecommendationCard.tsx b/components/RecommendationCard.tsx
+index 69d0308..bbd695f 100644
+--- a/components/RecommendationCard.tsx
++++ b/components/RecommendationCard.tsx
+@@ -4,6 +4,9 @@ import Link from "next/link";
+ import { ArrowUpRight, Bookmark, Check, Plus } from "lucide-react";
+ import { AccordRibbon } from "./AccordRibbon";
+ import { Bottle } from "./Bottle";
++import { RatingSummary } from "./RatingSummary";
++import { summariseReviews } from "@/lib/reviews";
++import { useScentory } from "@/lib/store";
+ import type { Fragrance, Recommendation } from "@/lib/types";
+ import { cn, releaseYear } from "@/lib/ui";
+ 
+@@ -26,6 +29,11 @@ export function RecommendationCard({
+   onAdd,
+   className,
+ }: Props) {
++  const { reviews } = useScentory();
++  const rating = summariseReviews(
++    reviews.filter((review) => review.fragranceId === fragrance.id),
++  );
++
+   return (
+     <article
+       className={cn(
+@@ -61,6 +69,9 @@ export function RecommendationCard({
+           <p className="mt-0.5 truncate text-[12px] text-ink-soft">
+             {fragrance.concentration} · {releaseYear(fragrance.year)} · {fragrance.family}
+           </p>
++          <div className="mt-1">
++            <RatingSummary summary={rating} />
++          </div>
+           <AccordRibbon accords={fragrance.accords} className="mt-2.5" count={4} />
+           {recommendation.matched.length > 0 ? (
+             <p className="mt-2 line-clamp-2 text-[12px] text-ink-soft">

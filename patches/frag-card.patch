@@ -1,0 +1,38 @@
+diff --git a/components/FragranceCard.tsx b/components/FragranceCard.tsx
+index 4c81cd8..776b5a1 100644
+--- a/components/FragranceCard.tsx
++++ b/components/FragranceCard.tsx
+@@ -1,6 +1,11 @@
++"use client";
++
+ import Link from "next/link";
+ import { Bottle } from "./Bottle";
+ import { AccordRibbon } from "./AccordRibbon";
++import { RatingSummary } from "./RatingSummary";
++import { summariseReviews } from "@/lib/reviews";
++import { useScentory } from "@/lib/store";
+ import type { Fragrance } from "@/lib/types";
+ import { cn, releaseYear } from "@/lib/ui";
+ 
+@@ -12,7 +17,11 @@ type Props = {
+ };
+ 
+ export function FragranceCard({ fragrance, score, note, className }: Props) {
++  const { reviews } = useScentory();
+   const topAccord = [...fragrance.accords].sort((a, b) => b.weight - a.weight)[0];
++  const rating = summariseReviews(
++    reviews.filter((review) => review.fragranceId === fragrance.id),
++  );
+ 
+   return (
+     <Link
+@@ -39,6 +48,9 @@ export function FragranceCard({ fragrance, score, note, className }: Props) {
+         <p className="mt-0.5 text-[13px] text-ink-soft">
+           {fragrance.concentration} · {releaseYear(fragrance.year)}
+         </p>
++        <div className="mt-1">
++          <RatingSummary summary={rating} />
++        </div>
+ 
+         <AccordRibbon accords={fragrance.accords} className="mt-3" />
+ 
