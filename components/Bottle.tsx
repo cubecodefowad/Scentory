@@ -31,7 +31,7 @@ export function Bottle({ className, label = "Bottle illustration" }: Props) {
         height="110"
         rx="14"
         fill="var(--bottle)"
-        stroke="var(--line-strong)"
+        stroke="var(--bottle-line)"
         strokeWidth="1.2"
       />
       <path

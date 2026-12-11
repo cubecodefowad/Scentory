@@ -17,6 +17,7 @@ import { AddOwnershipDialog } from "@/components/AddOwnershipDialog";
 import { Bottle } from "@/components/Bottle";
 import { EmptyState } from "@/components/EmptyState";
 import { PickFragranceDialog } from "@/components/PickFragranceDialog";
+import { ScrollRail } from "@/components/ScrollRail";
 import { wellStyle } from "@/lib/accords";
 import { getFragrance } from "@/lib/catalogue";
 import { useScentory } from "@/lib/store";
@@ -172,7 +173,7 @@ export default function CollectionPage() {
                 />
               </div>
 
-              <div className="rail -mx-1 flex w-full gap-1.5 overflow-x-auto px-1 pb-1 sm:w-auto sm:overflow-visible sm:px-0 sm:pb-0">
+              <ScrollRail className="-mx-1 flex w-full gap-1.5 overflow-x-auto px-1 pb-1 sm:w-auto sm:overflow-visible sm:px-0 sm:pb-0">
                 {STATUSES.map((option) => (
                   <button
                     key={option}
@@ -184,7 +185,7 @@ export default function CollectionPage() {
                     {option}
                   </button>
                 ))}
-              </div>
+              </ScrollRail>
 
               <div className="ml-auto flex items-center gap-1.5">
                 <select
