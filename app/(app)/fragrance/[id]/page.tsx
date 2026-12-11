@@ -104,6 +104,7 @@ export default function FragrancePage() {
         >
           <Bottle
             accords={fragrance.accords}
+            label={`${fragrance.name} bottle illustration`}
             variant={fragrance.concentration === "Eau de Cologne" ? "dropper" : "flacon"}
             className="h-[230px]"
           />

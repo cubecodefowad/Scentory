@@ -172,7 +172,11 @@ export default function LayeringPage() {
                     className="well flex h-[112px] w-[86px] shrink-0 items-center justify-center rounded-lg border border-line"
                     style={wellStyle(slot.fragrance.accords)}
                   >
-                    <Bottle accords={slot.fragrance.accords} className="h-[92px]" />
+                    <Bottle
+                      accords={slot.fragrance.accords}
+                      className="h-[92px]"
+                      label={`${slot.fragrance.name} bottle illustration`}
+                    />
                   </div>
                   <div className="min-w-0">
                     <p className="label truncate">{slot.fragrance.brand}</p>

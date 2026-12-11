@@ -120,7 +120,7 @@ export default function DiscoverPage() {
           <input
             id="catalogue-search"
             className="input h-11 pl-10 text-[15px]"
-            placeholder="Search a name, house, note, accord or perfumer…"
+            placeholder="Search name, house, note or perfumer…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />

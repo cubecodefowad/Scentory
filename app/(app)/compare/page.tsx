@@ -143,7 +143,11 @@ export default function ComparePage() {
                           className="well flex h-[150px] items-center justify-center border-b border-line"
                           style={wellStyle(fragrance.accords)}
                         >
-                          <Bottle accords={fragrance.accords} className="h-[110px]" />
+                          <Bottle
+                            accords={fragrance.accords}
+                            className="h-[110px]"
+                            label={`${fragrance.name} bottle illustration`}
+                          />
                         </Link>
                         <div className="p-4">
                           <p className="label truncate">{fragrance.brand}</p>

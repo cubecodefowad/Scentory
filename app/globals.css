@@ -52,7 +52,7 @@
   --positive: #30d158;
   --negative: #ff453a;
   --shadow: none;
-  --bottle: #3a3a3c;
+  --bottle: #48484a;
   color-scheme: dark;
 }
 
@@ -172,6 +172,13 @@ h4 {
 
   .btn-primary:hover {
     background: color-mix(in srgb, var(--accent) 88%, black);
+  }
+
+  /* A disabled primary button keeps readable text instead of a faded blue. */
+  .btn-primary:disabled {
+    background: var(--fill);
+    color: var(--ink-2);
+    opacity: 1;
   }
 
   .btn-outline {

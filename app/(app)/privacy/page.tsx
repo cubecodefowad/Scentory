@@ -68,7 +68,8 @@ export default function PrivacyPage() {
 
       <Section title="Gemini">
         <p>
-          When `GEMINI_API_KEY` is set, the consultant sends your request text, a short history
+          When <code className="rounded bg-surface-2 px-1 py-0.5 text-[12px]">GEMINI_API_KEY</code> is
+          set, the consultant sends your request text, a short history
           and your preferences to Google Gemini. The review summary sends the reviews for that
           fragrance. Google returns an answer. We do not use these requests to train a model.
           Check Google&apos;s own terms for how it handles API data. Without a key, no request

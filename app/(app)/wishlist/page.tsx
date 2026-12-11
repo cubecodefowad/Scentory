@@ -73,7 +73,11 @@ export default function WishlistPage() {
                       className="well flex h-[112px] w-[86px] shrink-0 items-center justify-center rounded-lg border border-line"
                       style={wellStyle(fragrance.accords)}
                     >
-                      <Bottle accords={fragrance.accords} className="h-[92px]" />
+                      <Bottle
+                        accords={fragrance.accords}
+                        className="h-[92px]"
+                        label={`${fragrance.name} bottle illustration`}
+                      />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <p className="label truncate">{fragrance.brand}</p>
