@@ -6,9 +6,29 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import {
+  deleteCollection,
+  deleteJournal,
+  deleteWishlist,
+  insertCollection,
+  insertJournal,
+  insertWishlist,
+  isUuid,
+  loadRemote,
+  moveLocalData,
+  savePreferences,
+  saveProfile,
+  updateCollection,
+  updateWishlist as updateWishlistRow,
+  type MigrationChoice,
+  type RemoteSnapshot,
+} from "./supabase/data";
+import { supabaseConfigured } from "./supabase/config";
+import { getSupabase } from "./supabase/client";
 import type {
   Conversation,
   JournalEntry,
@@ -19,6 +39,7 @@ import type {
 
 const STORAGE_KEY = "scentory.state.v1";
 const THEME_KEY = "scentory.theme";
+const MIGRATION_KEY = "scentory.migrate.v1";
 
 export const DEFAULT_PREFERENCES: Preferences = {
   families: [],
@@ -62,9 +83,18 @@ const INITIAL: State = {
   theme: "light",
 };
 
+export type Account = {
+  configured: boolean;
+  email: string | null;
+  status: "local" | "syncing" | "synced";
+};
+
 type Store = State & {
   ready: boolean;
   ownedIds: string[];
+  account: Account;
+  migrationPrompt: boolean;
+  resolveMigration: (choice: MigrationChoice) => void;
   setProfile: (patch: Partial<State["profile"]>) => void;
   setPrefs: (patch: Partial<Preferences>) => void;
   togglePref: (
@@ -121,9 +151,37 @@ function loadState(): State {
   }
 }
 
+function readMigrationChoice(): MigrationChoice | null {
+  if (typeof window === "undefined") return null;
+  const value = window.localStorage.getItem(MIGRATION_KEY);
+  return value === "never" || value === "once" || value === "always" ? value : null;
+}
+
 export function ScentoryProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(INITIAL);
   const [ready, setReady] = useState(false);
+  const [account, setAccount] = useState<Account>({
+    configured: supabaseConfigured,
+    email: null,
+    status: "local",
+  });
+  const [migrationPrompt, setMigrationPrompt] = useState(false);
+
+  const stateRef = useRef(state);
+  const accountRef = useRef(account);
+  const loadedForRef = useRef<string | null>(null);
+  const pendingRef = useRef<{
+    local: Pick<State, "collection" | "wishlist" | "journal">;
+    remote: RemoteSnapshot;
+  } | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    accountRef.current = account;
+  }, [account]);
 
   useEffect(() => {
     const loaded = loadState();
@@ -144,6 +202,123 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = state.theme;
   }, [state.theme]);
+
+  // Session watch. With no Supabase values this effect does nothing.
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      const email = data.session?.user.email ?? null;
+      setAccount((prev) => ({
+        ...prev,
+        email,
+        status: email ? (prev.status === "synced" ? "synced" : "syncing") : "local",
+      }));
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user.email ?? null;
+      setAccount((prev) => ({
+        ...prev,
+        email,
+        status: email ? "syncing" : "local",
+      }));
+      if (!email) {
+        loadedForRef.current = null;
+        pendingRef.current = null;
+        setMigrationPrompt(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Load the account rows once per signed-in email. Local data stays as a cache.
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !account.email) {
+      loadedForRef.current = null;
+      return;
+    }
+    if (loadedForRef.current === account.email) return;
+    loadedForRef.current = account.email;
+    let active = true;
+
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      const user = data.user;
+      if (!user || !active) return;
+      const remote = await loadRemote(supabase, user.id);
+      if (!active) return;
+      const local = stateRef.current;
+
+      setState((prev) => ({
+        ...prev,
+        profile: {
+          ...prev.profile,
+          name: remote.profileName || prev.profile.name,
+          email: user.email ?? prev.profile.email,
+        },
+        prefs: {
+          ...prev.prefs,
+          ...remote.prefs,
+          city: remote.city || prev.prefs.city,
+          budget: remote.budget ?? prev.prefs.budget,
+          currency: remote.currency || prev.prefs.currency,
+        },
+        collection: remote.collection,
+        wishlist: remote.wishlist,
+        journal: remote.journal,
+      }));
+      setAccount((prev) => ({ ...prev, status: "synced" }));
+
+      const hasLocal =
+        local.collection.length + local.wishlist.length + local.journal.length > 0 ||
+        Boolean(local.profile.name);
+      if (hasLocal && !readMigrationChoice()) {
+        pendingRef.current = {
+          local: {
+            collection: local.collection,
+            wishlist: local.wishlist,
+            journal: local.journal,
+          },
+          remote,
+        };
+        setMigrationPrompt(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [account.email]);
+
+  // Debounced push of profile and preferences while signed in.
+  useEffect(() => {
+    if (!ready || !account.email || account.status !== "synced") return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        const { data } = await supabase.auth.getUser();
+        if (!data.user) return;
+        await saveProfile(supabase, data.user.id, {
+          name: state.profile.name,
+          city: state.prefs.city,
+          budget: state.prefs.budget,
+          currency: state.prefs.currency,
+        });
+        await savePreferences(supabase, data.user.id, state.prefs);
+      })();
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [ready, account.email, account.status, state.profile.name, state.prefs]);
 
   const setProfile = useCallback((patch: Partial<State["profile"]>) => {
     setState((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
@@ -172,19 +347,30 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const addOwnership = useCallback<Store["addOwnership"]>((item) => {
-    setState((prev) => ({
-      ...prev,
-      collection: [
-        {
-          ...item,
-          id: `own_${Math.random().toString(36).slice(2, 9)}`,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.collection,
-      ],
-    }));
+  const signedIn = useCallback(() => {
+    return Boolean(accountRef.current.email) && getSupabase() !== null;
   }, []);
+
+  const addOwnership = useCallback<Store["addOwnership"]>((item) => {
+    const entry: Ownership = {
+      ...item,
+      id: `own_${Math.random().toString(36).slice(2, 9)}`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({ ...prev, collection: [entry, ...prev.collection] }));
+    if (!signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const id = await insertCollection(supabase, data.user.id, entry);
+      if (!id) return;
+      setState((prev) => ({
+        ...prev,
+        collection: prev.collection.map((row) => (row.id === entry.id ? { ...row, id } : row)),
+      }));
+    });
+  }, [signedIn]);
 
   const updateOwnership = useCallback<Store["updateOwnership"]>((id, patch) => {
     setState((prev) => ({
@@ -193,28 +379,43 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
         item.id === id ? { ...item, ...patch } : item,
       ),
     }));
-  }, []);
+    if (!isUuid(id) || !signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void updateCollection(supabase, id, patch);
+  }, [signedIn]);
 
   const removeOwnership = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
       collection: prev.collection.filter((item) => item.id !== id),
     }));
-  }, []);
+    if (!isUuid(id) || !signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void deleteCollection(supabase, id);
+  }, [signedIn]);
 
   const addWishlist = useCallback<Store["addWishlist"]>((item) => {
-    setState((prev) => ({
-      ...prev,
-      wishlist: [
-        {
-          ...item,
-          id: `wish_${Math.random().toString(36).slice(2, 9)}`,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.wishlist,
-      ],
-    }));
-  }, []);
+    const entry: WishlistItem = {
+      ...item,
+      id: `wish_${Math.random().toString(36).slice(2, 9)}`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({ ...prev, wishlist: [entry, ...prev.wishlist] }));
+    if (!signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const id = await insertWishlist(supabase, data.user.id, entry);
+      if (!id) return;
+      setState((prev) => ({
+        ...prev,
+        wishlist: prev.wishlist.map((row) => (row.id === entry.id ? { ...row, id } : row)),
+      }));
+    });
+  }, [signedIn]);
 
   const updateWishlist = useCallback<Store["updateWishlist"]>((id, patch) => {
     setState((prev) => ({
@@ -223,35 +424,54 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
         item.id === id ? { ...item, ...patch } : item,
       ),
     }));
-  }, []);
+    if (!isUuid(id) || !signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void updateWishlistRow(supabase, id, patch);
+  }, [signedIn]);
 
   const removeWishlist = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
       wishlist: prev.wishlist.filter((item) => item.id !== id),
     }));
-  }, []);
+    if (!isUuid(id) || !signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void deleteWishlist(supabase, id);
+  }, [signedIn]);
 
   const addJournal = useCallback<Store["addJournal"]>((entry) => {
-    setState((prev) => ({
-      ...prev,
-      journal: [
-        {
-          ...entry,
-          id: `journal_${Math.random().toString(36).slice(2, 9)}`,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.journal,
-      ],
-    }));
-  }, []);
+    const record: JournalEntry = {
+      ...entry,
+      id: `journal_${Math.random().toString(36).slice(2, 9)}`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({ ...prev, journal: [record, ...prev.journal] }));
+    if (!signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const id = await insertJournal(supabase, data.user.id, record);
+      if (!id) return;
+      setState((prev) => ({
+        ...prev,
+        journal: prev.journal.map((row) => (row.id === record.id ? { ...row, id } : row)),
+      }));
+    });
+  }, [signedIn]);
 
   const removeJournal = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
       journal: prev.journal.filter((entry) => entry.id !== id),
     }));
-  }, []);
+    if (!isUuid(id) || !signedIn()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void deleteJournal(supabase, id);
+  }, [signedIn]);
 
   const saveConversation = useCallback<Store["saveConversation"]>((conversation) => {
     setState((prev) => {
@@ -291,6 +511,36 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const resolveMigration = useCallback((choice: MigrationChoice) => {
+    setMigrationPrompt(false);
+    try {
+      window.localStorage.setItem(MIGRATION_KEY, choice);
+    } catch {
+      /* The dialog still closes; the choice applies to this session. */
+    }
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (choice === "never" || !pending) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return;
+      await moveLocalData(supabase, data.user.id, pending.local, {
+        collection: pending.remote.collection,
+        wishlist: pending.remote.wishlist,
+      });
+      const remote = await loadRemote(supabase, data.user.id);
+      setState((prev) => ({
+        ...prev,
+        collection: remote.collection,
+        wishlist: remote.wishlist,
+        journal: remote.journal,
+      }));
+    })();
+  }, []);
+
   const ownedIds = useMemo(
     () => Array.from(new Set(state.collection.map((item) => item.fragranceId))),
     [state.collection],
@@ -301,6 +551,9 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
       ...state,
       ready,
       ownedIds,
+      account,
+      migrationPrompt,
+      resolveMigration,
       setProfile,
       setPrefs,
       togglePref,
@@ -323,6 +576,9 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
       state,
       ready,
       ownedIds,
+      account,
+      migrationPrompt,
+      resolveMigration,
       setProfile,
       setPrefs,
       togglePref,
@@ -343,7 +599,56 @@ export function ScentoryProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={value}>
+      {children}
+      {migrationPrompt ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="migrate-title"
+        >
+          <div className="panel w-full max-w-[430px] p-5">
+            <p className="label">Signed in</p>
+            <h2
+              id="migrate-title"
+              className="mt-1 text-[17px] font-semibold tracking-[-0.01em]"
+            >
+              Move your local data to your account?
+            </h2>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+              Your bottles, wishlist and journal are still on this device. They can move to your
+              account now. Nothing is deleted, and no account row is overwritten.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => resolveMigration("once")}
+              >
+                Move once
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => resolveMigration("always")}
+              >
+                Always move
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => resolveMigration("never")}
+              >
+                Never
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </StoreContext.Provider>
+  );
 }
 
 export function useScentory(): Store {

@@ -92,6 +92,32 @@ The brief's proposed IDs (`gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-embed
 public Google models; real IDs are used and can be overridden without a code change. No OpenAI
 integration exists. Keys never reach the browser.
 
+## Accounts and sync (optional)
+
+Without the two Supabase values the app runs in local mode: every page works and all
+personal records stay in `localStorage`. Accounts switch on as soon as both values exist.
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it. This creates the
+   tables, indexes, triggers and row level security policies.
+3. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+4. Add them to `.env.local`:
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
+
+5. Restart the app.
+
+Magic links need the site URL in **Authentication → URL Configuration**. For fast local
+testing, turn off **Confirm email** in **Authentication → Providers → Email**; otherwise each
+new account must confirm its email before the first sign-in.
+
+The signed-in account page shows the email and the number of synced bottles, wishlist rows,
+journal entries and ratings. On the first sign-in with local data, one dialog asks whether to
+move that data to the account. It never overwrites an account row.
+
 ## How the consultant works
 
 1. The browser sends the message and the last six turns to `POST /api/consult`.

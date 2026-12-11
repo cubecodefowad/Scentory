@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Download, Info, Sparkles, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { SectionHeader } from "@/components/SectionHeader";
+import { SignOutButton } from "@/components/SignOutButton";
 import {
   ALL_ACCORDS,
   ALL_NOTES,
@@ -205,6 +206,25 @@ export default function ProfilePage() {
           />
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center gap-3 text-[12px] text-ink-soft">
+        {store.account.email ? (
+          <>
+            <span>Signed in as {store.account.email}</span>
+            <SignOutButton className="btn btn-ghost btn-sm" />
+          </>
+        ) : (
+          <>
+            <span>Local mode — your data stays in this browser.</span>
+            <Link href="/sign-in" className="link">
+              Sign in
+            </Link>
+            {store.account.configured ? null : (
+              <span className="text-ink-soft/70">Accounts need the Supabase values.</span>
+            )}
+          </>
+        )}
+      </div>
 
       <section className="grid items-start gap-4 lg:grid-cols-3">
         <div className="panel p-5 lg:col-span-2">
@@ -523,7 +543,7 @@ export default function ProfilePage() {
 
       <section id="data" className="scroll-mt-24">
         <SectionHeader title="Data">
-          Local-first. No account server, no analytics, no upload.
+          Local-first. With an account, your records sync to your Supabase project.
         </SectionHeader>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="panel p-5 lg:col-span-2">
