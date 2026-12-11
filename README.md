@@ -150,6 +150,25 @@ data, method · `/onboarding` three-step setup.
 
 API: `GET /api/weather?city=Riyadh`, `POST /api/consult`, `POST /api/narrate`.
 
+## Reviews and ratings
+
+- Reviews are written in the app: one per user per fragrance, editable and deletable by its
+  author. In local mode they stay in `localStorage` and the block says **On this device**.
+  Signed in, they go to the `reviews` table. Everyone may read a review; only the author may
+  write it.
+- The average, count and distribution bar use only those real rows. With no reviews the page
+  says **No ratings yet** and shows no number. The catalogue has no rating fields.
+- **What people say** calls `POST /api/review-insight`. Fewer than three reviews returns
+  **Not enough reviews yet**. Without `GEMINI_API_KEY`, on a timeout, or on a bad answer, a
+  rule-based summary over the real numbers and words is shown and tagged **Local summary**.
+  Gemini answers are tagged **Chosen by Gemini**. A theme whose quote does not appear in a
+  real review is dropped.
+- Signed-in ratings also go to `fragrance_ratings`, one row per user per fragrance, so the
+  account page can count them.
+- External reviews are a seam only. `getExternalReviews` in `lib/external-reviews.ts` returns
+  an empty array today. Fragrantica's known terms are non-commercial only, so nothing is
+  downloaded or bundled. The UI and the analysis work with zero external reviews.
+
 ## Design notes
 
 See `DESIGN.md`: near-white and near-black neutrals, one accent, a system sans, flat cards with

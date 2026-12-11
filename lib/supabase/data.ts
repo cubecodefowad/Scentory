@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { JournalEntry, Ownership, Preferences, WishlistItem } from "../types";
+import type { JournalEntry, Ownership, Preferences, Review, WishlistItem } from "../types";
 
 /**
  * Mapping between the local store shapes and the Supabase tables. Signed-in
@@ -20,6 +20,7 @@ export type RemoteSnapshot = {
   collection: Ownership[];
   wishlist: WishlistItem[];
   journal: JournalEntry[];
+  reviews: Review[];
   empty: boolean;
 };
 
@@ -151,6 +152,38 @@ function wishlistPatch(patch: Partial<WishlistItem>) {
   return row;
 }
 
+function reviewFromRow(row: Row): Review {
+  return {
+    id: str(row.id),
+    userId: str(row.user_id),
+    fragranceId: str(row.fragrance_id),
+    rating: num(row.rating) ?? 0,
+    longevity: num(row.longevity),
+    projection: num(row.projection),
+    sillage: num(row.sillage),
+    wouldBuyAgain:
+      row.would_buy_again === true ? true : row.would_buy_again === false ? false : null,
+    occasion: str(row.occasion),
+    text: str(row.review),
+    createdAt: str(row.created_at) || new Date().toISOString(),
+    updatedAt: str(row.updated_at) || str(row.created_at) || new Date().toISOString(),
+  };
+}
+
+function reviewRow(review: Review, userId: string) {
+  return {
+    user_id: userId,
+    fragrance_id: review.fragranceId,
+    rating: Math.min(5, Math.max(1, Math.round(review.rating))),
+    longevity: review.longevity,
+    projection: review.projection,
+    sillage: review.sillage,
+    would_buy_again: review.wouldBuyAgain,
+    occasion: review.occasion || null,
+    review: review.text || null,
+  };
+}
+
 function journalRow(entry: JournalEntry, userId: string) {
   return {
     user_id: userId,
@@ -166,12 +199,14 @@ export async function loadRemote(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<RemoteSnapshot> {
-  const [profile, preferences, collection, wishlist, journal] = await Promise.all([
+  const [profile, preferences, collection, wishlist, journal, reviews] = await Promise.all([
     supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("preferences").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("collection_items").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("wishlist_items").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("journal_entries").select("*").eq("user_id", userId).order("worn_on", { ascending: false }),
+    // Reviews are public to read: the RLS select policy allows every row.
+    supabase.from("reviews").select("*").order("created_at", { ascending: false }).limit(1000),
   ]);
 
   const profileRow = (profile.data ?? {}) as Row;
@@ -179,6 +214,7 @@ export async function loadRemote(
   const collectionRows = (collection.data ?? []) as Row[];
   const wishlistRows = (wishlist.data ?? []) as Row[];
   const journalRows = (journal.data ?? []) as Row[];
+  const reviewRows = (reviews.data ?? []) as Row[];
 
   return {
     profileName: str(profileRow.display_name),
@@ -198,6 +234,7 @@ export async function loadRemote(
     collection: collectionRows.map(collectionFromRow),
     wishlist: wishlistRows.map(wishlistFromRow),
     journal: journalRows.map(journalFromRow),
+    reviews: reviewRows.map(reviewFromRow),
     empty:
       collectionRows.length === 0 &&
       wishlistRows.length === 0 &&
@@ -211,7 +248,12 @@ export async function loadRemote(
 export async function moveLocalData(
   supabase: SupabaseClient,
   userId: string,
-  local: { collection: Ownership[]; wishlist: WishlistItem[]; journal: JournalEntry[] },
+  local: {
+    collection: Ownership[];
+    wishlist: WishlistItem[];
+    journal: JournalEntry[];
+    reviews: Review[];
+  },
   remote: { collection: Ownership[]; wishlist: WishlistItem[] },
 ): Promise<void> {
   const ownedScents = new Set(remote.collection.map((item) => item.fragranceId));
@@ -227,6 +269,13 @@ export async function moveLocalData(
   }
   for (const entry of local.journal) {
     await supabase.from("journal_entries").insert(journalRow(entry, userId));
+  }
+  for (const review of local.reviews) {
+    // One review per user and fragrance; an account row always wins.
+    await supabase.from("reviews").upsert(reviewRow(review, userId), {
+      onConflict: "user_id,fragrance_id",
+      ignoreDuplicates: true,
+    });
   }
 }
 
@@ -336,4 +385,51 @@ export async function insertJournal(
 
 export async function deleteJournal(supabase: SupabaseClient, id: string): Promise<void> {
   await supabase.from("journal_entries").delete().eq("id", id);
+}
+
+/** Insert or update the signed-in user's one review for a fragrance. */
+export async function saveReview(
+  supabase: SupabaseClient,
+  userId: string,
+  review: Review,
+): Promise<Review | null> {
+  const { data } = await supabase
+    .from("reviews")
+    .upsert(reviewRow(review, userId), { onConflict: "user_id,fragrance_id" })
+    .select("*")
+    .single();
+  return data ? reviewFromRow(data as Row) : null;
+}
+
+export async function deleteReview(supabase: SupabaseClient, id: string): Promise<void> {
+  await supabase.from("reviews").delete().eq("id", id);
+}
+
+/** Mirror the review rating into the profile ratings table. One row per user. */
+export async function saveFragranceRating(
+  supabase: SupabaseClient,
+  userId: string,
+  fragranceId: string,
+  rating: number,
+): Promise<void> {
+  await supabase.from("fragrance_ratings").upsert(
+    {
+      user_id: userId,
+      fragrance_id: fragranceId,
+      rating: Math.min(5, Math.max(1, Math.round(rating))),
+    },
+    { onConflict: "user_id,fragrance_id" },
+  );
+}
+
+export async function deleteFragranceRating(
+  supabase: SupabaseClient,
+  userId: string,
+  fragranceId: string,
+): Promise<void> {
+  await supabase
+    .from("fragrance_ratings")
+    .delete()
+    .eq("user_id", userId)
+    .eq("fragrance_id", fragranceId);
 }

@@ -9,7 +9,6 @@ import {
   Bookmark,
   GitCompare,
   Heart,
-  MessageSquareText,
   Plus,
   Scale,
   Sparkles,
@@ -21,6 +20,7 @@ import { AddOwnershipDialog } from "@/components/AddOwnershipDialog";
 import { Bottle } from "@/components/Bottle";
 import { EmptyState } from "@/components/EmptyState";
 import { FragranceCard } from "@/components/FragranceCard";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { SectionHeader } from "@/components/SectionHeader";
 import { wellStyle } from "@/lib/accords";
 import { CATALOGUE_META, getFragrance } from "@/lib/catalogue";
@@ -264,34 +264,7 @@ export default function FragrancePage() {
             </div>
           </section>
 
-          <section>
-            <SectionHeader
-              eyebrow="Community"
-              title="Review intelligence"
-              action={{ label: "What is needed", href: "/profile#data" }}
-            >
-              Licensed review data is required before any sentiment appears.
-            </SectionHeader>
-            <div className="rounded-2xl border border-line bg-surface-2/40 p-6">
-              <div className="flex gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-ink-soft">
-                  <MessageSquareText size={17} strokeWidth={1.7} />
-                </span>
-                <div>
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em]">No review data</h3>
-                  <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-ink-soft">
-                    Scentory has no licensed review data, so it does not show sentiment. When
-                    that data is connected, this panel will show the number of reviews, the
-                    language, and the recurring themes, attributed to reviewers.
-                  </p>
-                  <p className="mt-3 text-[11.5px] text-ink-soft">
-                    Catalogue rating: not provided · Personal rating:{" "}
-                    {owned ? "add one on your bottle record" : "not owned"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+          <ReviewsSection fragranceId={fragrance.id} />
 
           <section>
             <SectionHeader
@@ -378,7 +351,10 @@ export default function FragrancePage() {
             <p className="label">Limits</p>
             <ul className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-ink-soft">
               <li>No shop price or stock is stored. Any price shown is marked est. price.</li>
-              <li>No longevity, projection or sillage numbers.</li>
+              <li>
+                The catalogue has no longevity, projection or sillage numbers. These come only
+                from reviews written in the app.
+              </li>
               <li>
                 Seasons and occasions are catalogue tags where the source gives them,
                 otherwise derived from accords.
@@ -415,7 +391,7 @@ export default function FragrancePage() {
           Data: 10ML Fragrance Index
         </Link>
         . Notes, accords, seasons and house details come from that source. Scentory adds no
-        ratings, reviews or shop prices.
+        catalogue ratings or shop prices; reviews come from people using the app.
       </p>
 
       <AddOwnershipDialog

@@ -176,3 +176,45 @@ create policy "own ratings" on public.fragrance_ratings
 drop policy if exists "own ai requests" on public.ai_requests;
 create policy "own ai requests" on public.ai_requests
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Reviews written in the app. External licensed reviews are not stored here.
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  fragrance_id text not null,
+  rating integer not null check (rating between 1 and 5),
+  longevity integer check (longevity between 1 and 5),
+  projection integer check (projection between 1 and 5),
+  sillage integer check (sillage between 1 and 5),
+  would_buy_again boolean,
+  occasion text,
+  review text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, fragrance_id)
+);
+
+create index if not exists reviews_user_id_idx on public.reviews (user_id);
+create index if not exists reviews_fragrance_id_idx on public.reviews (fragrance_id);
+
+drop trigger if exists reviews_updated_at on public.reviews;
+create trigger reviews_updated_at before update on public.reviews
+  for each row execute function public.set_updated_at();
+
+alter table public.reviews enable row level security;
+
+drop policy if exists "reviews are public to read" on public.reviews;
+create policy "reviews are public to read" on public.reviews
+  for select using (true);
+
+drop policy if exists "own review insert" on public.reviews;
+create policy "own review insert" on public.reviews
+  for insert with check (user_id = auth.uid());
+
+drop policy if exists "own review update" on public.reviews;
+create policy "own review update" on public.reviews
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "own review delete" on public.reviews;
+create policy "own review delete" on public.reviews
+  for delete using (user_id = auth.uid());
