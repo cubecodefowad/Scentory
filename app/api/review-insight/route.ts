@@ -17,7 +17,7 @@ const KEY = process.env.GEMINI_API_KEY;
 const MODEL =
   process.env.GEMINI_CONSULT_MODEL ||
   process.env.GEMINI_FAST_MODEL ||
-  "gemini-2.5-flash";
+  "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 20_000;
 
 /** Cache per fragrance and review count, so page loads do not call Gemini. */

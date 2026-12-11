@@ -131,8 +131,12 @@ export async function POST(request: Request) {
       followUp: null,
       chips: followUpChips(requirements),
     });
-  } catch {
+  } catch (error) {
     // Timeout, network error or bad JSON: never show an error to the user.
+    console.warn(
+      "consult: Gemini path failed, local match used:",
+      error instanceof Error ? error.message : String(error),
+    );
     return fallback();
   }
 }

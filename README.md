@@ -83,14 +83,20 @@ Copy `.env.example` to `.env.local` if you want Gemini narration.
 | Variable | Purpose |
 |---|---|
 | `GEMINI_API_KEY` | Server-side only. Enables the Gemini consultant in `app/api/consult/route.ts`. |
-| `GEMINI_CONSULT_MODEL` | Default `gemini-2.5-flash`. Model for the two consultant steps. |
-| `GEMINI_FAST_MODEL` | Default `gemini-2.5-flash`. Used by `/api/narrate` and as a fallback model id. |
-| `GEMINI_PRIMARY_MODEL` | Default `gemini-2.5-pro` (reserved for heavier reasoning). |
+| `GEMINI_CONSULT_MODEL` | Default `gemini-3.5-flash-lite`. Model for the two consultant steps. |
+| `GEMINI_FAST_MODEL` | Default `gemini-3.5-flash-lite`. Used by `/api/narrate` and as a fallback model id. |
+| `GEMINI_PRIMARY_MODEL` | Reserved for heavier reasoning. `gemini-2.5-pro` is closed to new keys. |
 | `GEMINI_EMBEDDING_MODEL` | Reserved for the future pgvector layer. |
 
-The brief's proposed IDs (`gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-embedding-2`) are not
-public Google models; real IDs are used and can be overridden without a code change. No OpenAI
+Older IDs such as `gemini-2.5-flash` return 404 for new keys. The default is
+`gemini-3.5-flash-lite`; override it without a code change if Google retires that model too. No OpenAI
 integration exists. Keys never reach the browser.
+
+One consult message makes two Gemini requests: one to classify the request, one to rank the
+shortlist. A 429 or 503 is retried once after the wait Google sends. A free-tier key has small
+daily quotas (20 requests per day for `gemini-3.5-flash`), so steady use needs billing on the
+Google project or a larger quota. When Gemini cannot answer, the route uses the local engine and
+the page says `Local match`.
 
 ## Accounts and sync (optional)
 

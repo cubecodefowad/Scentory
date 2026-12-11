@@ -12,7 +12,7 @@ const KEY = process.env.GEMINI_API_KEY;
 const MODEL =
   process.env.GEMINI_CONSULT_MODEL ||
   process.env.GEMINI_FAST_MODEL ||
-  "gemini-2.5-flash";
+  "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 20_000;
 
 export function geminiAvailable(): boolean {
@@ -59,7 +59,22 @@ function parseJson(value: string | undefined): unknown {
   }
 }
 
-async function ask(system: string, prompt: string, schema: unknown): Promise<unknown> {
+/**
+ * A 429 or 503 is temporary. Read the wait that Google suggests, cap it, and
+ * try once more. Anything else (bad model, bad key, bad JSON) goes straight out
+ * so the caller can fall back at once.
+ */
+function retryDelayMs(error: unknown): number | null {
+  const text = error instanceof Error ? error.message : String(error);
+  if (!/"code":\s*(429|503)|RESOURCE_EXHAUSTED|UNAVAILABLE/.test(text)) return null;
+  const seconds = text.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1];
+  const wait = seconds ? Math.ceil(Number(seconds) * 1000) : 1500;
+  return Math.min(4000, Math.max(500, wait));
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function askOnce(system: string, prompt: string, schema: unknown): Promise<unknown> {
   const response = await withTimeout(
     getClient().models.generateContent({
       model: MODEL,
@@ -75,6 +90,17 @@ async function ask(system: string, prompt: string, schema: unknown): Promise<unk
     TIMEOUT_MS,
   );
   return parseJson(response.text);
+}
+
+async function ask(system: string, prompt: string, schema: unknown): Promise<unknown> {
+  try {
+    return await askOnce(system, prompt, schema);
+  } catch (error) {
+    const wait = retryDelayMs(error);
+    if (wait === null) throw error;
+    await sleep(wait);
+    return askOnce(system, prompt, schema);
+  }
 }
 
 const CLASSIFICATION_SCHEMA = {

@@ -516,11 +516,11 @@ export default function ProfilePage() {
             <dl className="mt-2.5 space-y-2 text-[12px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">Primary</dt>
-                <dd>gemini-2.5-pro</dd>
+                <dd>gemini-3.5-flash-lite</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">Fast</dt>
-                <dd>gemini-2.5-flash</dd>
+                <dd>gemini-3.5-flash-lite</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">Override</dt>
@@ -528,9 +528,9 @@ export default function ProfilePage() {
               </div>
             </dl>
             <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
-              Model IDs are read from the environment. The names proposed in the product brief
-              (gemini-4-hydrogen, gemini-3.8-flash) are not public models, so real IDs are used.
-              Gemini never sees the whole conversation and never chooses records.
+              Model IDs are read from the environment. Older IDs such as gemini-2.5-flash return
+              404 for new keys, so the default is gemini-3.5-flash-lite. Gemini never sees the whole
+              conversation and never chooses records.
             </p>
             <div className="mt-4 flex items-start gap-2 rounded-lg bg-surface-2/60 p-3 text-[11px] leading-relaxed text-ink-soft">
               <Info size={12} strokeWidth={1.8} className="mt-0.5 shrink-0" />

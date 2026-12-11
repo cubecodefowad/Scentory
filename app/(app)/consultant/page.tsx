@@ -113,10 +113,20 @@ export default function ConsultantPage() {
         }
         setLastRequirements(parsed);
 
-        const history = messages.slice(-6).map((message) => ({
-          role: message.role,
-          content: message.content,
-        }));
+        // Include the names that were picked, so "more like the first one"
+        // can point at them. The API keeps only the last 800 characters.
+        const history = messages.slice(-6).map((message) => {
+          const names = (message.cards ?? [])
+            .map((card) => getFragrance(card.fragranceId))
+            .filter((item): item is Fragrance => Boolean(item))
+            .map((item) => `${item.brand} ${item.name}`)
+            .slice(0, 4)
+            .join("; ");
+          const content = names
+            ? `${message.content} Picks: ${names}`.slice(0, 800)
+            : message.content;
+          return { role: message.role, content };
+        });
 
         let answer: ConsultAnswer | null = null;
         let limited = false;

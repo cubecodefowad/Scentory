@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ mode: "local", summary: null });
   }
 
-  const model = process.env.GEMINI_FAST_MODEL ?? "gemini-2.5-flash";
+  const model = process.env.GEMINI_FAST_MODEL ?? "gemini-3.5-flash-lite";
   const record = body.items
     .map(
       (item, index) =>
