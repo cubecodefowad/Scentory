@@ -7,7 +7,7 @@ import { AddOwnershipDialog } from "@/components/AddOwnershipDialog";
 import { RecommendationCard } from "@/components/RecommendationCard";
 import { getFragrance, notesOf } from "@/lib/catalogue";
 import { explain, parseRequirements, recommend } from "@/lib/engine";
-import { composeIntro, constraintSummary, followUpChips } from "@/lib/narration";
+import { clarifyChips, composeIntro, constraintSummary, followUpChips } from "@/lib/narration";
 import { useScentory } from "@/lib/store";
 import type {
   Conversation,
@@ -61,6 +61,7 @@ export default function ConsultantPage() {
   const [thinking, setThinking] = useState(false);
   const [pickerFragrance, setPickerFragrance] = useState<Fragrance | null>(null);
   const [lastRequirements, setLastRequirements] = useState<Requirements | null>(null);
+  const [clarify, setClarify] = useState<string[] | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const autoSent = useRef(false);
 
@@ -127,15 +128,19 @@ export default function ConsultantPage() {
           };
         });
 
+        const needsClarification = result.needsClarification === true;
         const assistant: Message = {
           id: uid("msg"),
           role: "assistant",
-          content: composeIntro(parsed, recommendations, result.notices),
+          content: needsClarification
+            ? (result.followUp as string)
+            : composeIntro(parsed, recommendations, result.notices),
           cards: recommendations,
         };
         const withAssistant = [...base, assistant];
         setMessages(withAssistant);
         setLastRequirements(parsed);
+        setClarify(needsClarification ? clarifyChips() : null);
         setThinking(false);
         persist(withAssistant, conversationId);
 
@@ -196,6 +201,7 @@ export default function ConsultantPage() {
     setMessages([]);
     setConversationId(uid("conv"));
     setLastRequirements(null);
+    setClarify(null);
     setHistoryOpen(false);
   }
 
@@ -203,6 +209,7 @@ export default function ConsultantPage() {
     setMessages(conversation.messages);
     setConversationId(conversation.id);
     setLastRequirements(null);
+    setClarify(null);
     setHistoryOpen(false);
   }
 
@@ -383,6 +390,19 @@ export default function ConsultantPage() {
                     {message.cards && message.cards.length > 0 ? (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {followUpChips(lastRequirements ?? emptyRequirements()).map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            className="chip"
+                            onClick={() => send(chip)}
+                          >
+                            {chip}
+                          </button>
+                        ))}
+                      </div>
+                    ) : clarify && message.id === messages[messages.length - 1]?.id ? (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {clarify.map((chip) => (
                           <button
                             key={chip}
                             type="button"
