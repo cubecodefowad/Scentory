@@ -23,12 +23,13 @@ import { EmptyState } from "@/components/EmptyState";
 import { FragranceCard } from "@/components/FragranceCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { wellStyle } from "@/lib/accords";
-import { getFragrance } from "@/lib/catalogue";
+import { CATALOGUE_META, getFragrance } from "@/lib/catalogue";
 import { similarFragrances } from "@/lib/engine";
 import { profileMatches } from "@/lib/insights";
+import { priceView } from "@/lib/pricing";
 import { useScentory } from "@/lib/store";
 import type { Fragrance } from "@/lib/types";
-import { cn } from "@/lib/ui";
+import { cn, releaseYear } from "@/lib/ui";
 
 export default function FragrancePage() {
   const params = useParams<{ id: string }>();
@@ -67,6 +68,10 @@ export default function FragrancePage() {
   const disliked = prefs.dislikedIds.includes(fragrance.id);
   const matches = profileMatches(fragrance.id, prefs);
   const topAccords = [...fragrance.accords].sort((a, b) => b.weight - a.weight);
+  const price = priceView(fragrance);
+  const houseType = fragrance.houseType
+    ? fragrance.houseType.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase())
+    : "Not listed";
 
   const why = `The opening is ${fragrance.notes.top
     .slice(0, 2)
@@ -119,7 +124,7 @@ export default function FragrancePage() {
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-4 text-[12.5px] sm:grid-cols-4">
             {[
               ["Concentration", fragrance.concentration],
-              ["Released", String(fragrance.year)],
+              ["Released", releaseYear(fragrance.year)],
               ["Perfumer", fragrance.perfumer ?? "Not listed"],
               ["Cut", fragrance.gender],
             ].map(([label, value]) => (
@@ -133,6 +138,11 @@ export default function FragrancePage() {
           <div className="mt-5">
             <AccordRibbon accords={fragrance.accords} height="md" labels />
           </div>
+
+          <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
+            <span className="text-ink">{price.label}</span>
+            {price.estimated ? ` — ${price.basis}` : ""}
+          </p>
 
           {matches.length > 0 ? (
             <p className="mt-4 text-[12px] text-ink-soft">
@@ -343,7 +353,15 @@ export default function FragrancePage() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">Source</dt>
-                <dd>Demo 2026.10</dd>
+                <dd>{CATALOGUE_META.sourceVersion}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-soft">House country</dt>
+                <dd>{fragrance.houseCountry ?? "Not listed"}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-soft">House type</dt>
+                <dd>{houseType}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">FragDB ID</dt>
@@ -359,9 +377,12 @@ export default function FragrancePage() {
           <section className="rounded-2xl border border-line bg-surface-2/50 p-5">
             <p className="label">Limits</p>
             <ul className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-ink-soft">
-              <li>No price, stock or availability is stored.</li>
+              <li>No shop price or stock is stored. Any price shown is marked est. price.</li>
               <li>No longevity, projection or sillage numbers.</li>
-              <li>Seasons and occasions are derived from accords, not tested.</li>
+              <li>
+                Seasons and occasions are catalogue tags where the source gives them,
+                otherwise derived from accords.
+              </li>
             </ul>
             <Link href="/profile#method" className="link mt-3 inline-block text-[12px]">
               How Scentory works
@@ -383,6 +404,19 @@ export default function FragrancePage() {
           ) : null}
         </aside>
       </div>
+
+      <p className="border-t border-line pt-4 text-[11px] leading-relaxed text-ink-soft">
+        <Link
+          href="https://10ml.com/perfume-api"
+          target="_blank"
+          rel="noreferrer"
+          className="link"
+        >
+          Data: 10ML Fragrance Index
+        </Link>
+        . Notes, accords, seasons and house details come from that source. Scentory adds no
+        ratings, reviews or shop prices.
+      </p>
 
       <AddOwnershipDialog
         key={`${fragrance.id}-${addOpen}`}

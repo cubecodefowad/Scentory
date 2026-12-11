@@ -532,7 +532,10 @@ export default function ProfilePage() {
               {CATALOGUE_META.name}, version {CATALOGUE_META.sourceVersion}. {CATALOGUE_META.note}
             </p>
             <ul className="mt-3 space-y-1.5 text-[11.5px] leading-relaxed text-ink-soft">
-              <li>26 fragrances · notes, accords, families, houses, perfumers, years.</li>
+              <li>
+                {CATALOGUE_META.count ?? 0} fragrances · notes, accords, families, seasons,
+                occasions and house country.
+              </li>
               <li>No ratings, review text, prices, stock or images from a licensed source.</li>
               <li>FragDB identifiers and dataset versions are reserved for the ingestion layer.</li>
               <li>Illustrations are drawn from accord colours, not product photography.</li>

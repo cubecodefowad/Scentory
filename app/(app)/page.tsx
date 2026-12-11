@@ -16,7 +16,7 @@ import { AccordRibbon } from "@/components/AccordRibbon";
 import { SectionHeader } from "@/components/SectionHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { WeatherStrip } from "@/components/WeatherStrip";
-import { getFragrance, notesOf } from "@/lib/catalogue";
+import { CATALOGUE, getFragrance, notesOf } from "@/lib/catalogue";
 import { recommend } from "@/lib/engine";
 import { analyseCollection, usageInsights } from "@/lib/insights";
 import { useScentory } from "@/lib/store";
@@ -45,7 +45,8 @@ export default function HomePage() {
     const hasProfile =
       prefs.families.length > 0 || prefs.notes.length > 0 || prefs.accords.length > 0;
     if (!hasProfile) {
-      return CURATED.map((id) => getFragrance(id)).filter(Boolean);
+      const curated = CURATED.map((id) => getFragrance(id)).filter(Boolean);
+      return curated.length === CURATED.length ? curated : CATALOGUE.slice(0, 3);
     }
     const requirements: Requirements = {
       intent: "recommendation",
@@ -64,6 +65,7 @@ export default function HomePage() {
       currency: null,
       gender: null,
       concentration: null,
+      houseTypes: [],
       similarTo: null,
       avoidSweet: false,
       unmatched: [],
@@ -142,7 +144,7 @@ export default function HomePage() {
             >
               {prefs.families.length || prefs.notes.length
                 ? "Ranked by notes, accords and family from the preferences you saved."
-                : "A cross-section of the demo catalogue. Set preferences for a personal ranking."}
+                : "A cross-section of the catalogue. Set preferences for a personal ranking."}
             </SectionHeader>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {picks.map((fragrance) =>

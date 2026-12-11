@@ -10,7 +10,8 @@ import { getFragrance } from "@/lib/catalogue";
 import { emptyRequirements, scoreFragrance, similarity } from "@/lib/engine";
 import { analyseCollection, bucketMatch, profileMatches } from "@/lib/insights";
 import { useScentory } from "@/lib/store";
-import { money, pricePerMl } from "@/lib/ui";
+import { priceView } from "@/lib/pricing";
+import { money, pricePerMl, releaseYear } from "@/lib/ui";
 
 export default function PurchasePage() {
   const { prefs, collection, wishlist } = useScentory();
@@ -175,6 +176,13 @@ export default function PurchasePage() {
             </div>
           </div>
 
+          {fragrance ? (
+            <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[11.5px] leading-relaxed text-ink-soft">
+              Catalogue: <span className="text-ink">{priceView(fragrance).label}</span>
+              {priceView(fragrance).estimated ? ". A guide only, not a quote." : "."}
+            </p>
+          ) : null}
+
           <div className="mt-3">
             <label className="label mb-2 block" htmlFor="purchase-retailer">
               Retailer
@@ -225,7 +233,7 @@ export default function PurchasePage() {
                     </h2>
                     <p className="mt-1 text-[12px] text-ink-soft">
                       {fragrance.concentration} · {fragrance.family} ·{" "}
-                      {fragrance.year}
+                      {releaseYear(fragrance.year)}
                     </p>
                     <AccordRibbon accords={fragrance.accords} count={4} className="mt-3 max-w-[260px]" />
                   </div>

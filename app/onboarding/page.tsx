@@ -340,8 +340,8 @@ export default function OnboardingPage() {
               )}
 
               <p className="mt-5 text-[12px] leading-relaxed text-ink-soft">
-                The demo catalogue has 26 fragrances. The licensed dataset replaces it later
-                without changing your records.
+                The catalogue comes from the 10ML Fragrance Index and grows with each import.
+                A licensed dataset can replace it later without changing your records.
               </p>
             </div>
           ) : null}

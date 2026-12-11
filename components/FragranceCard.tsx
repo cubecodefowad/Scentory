@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bottle } from "./Bottle";
 import { AccordRibbon } from "./AccordRibbon";
 import type { Fragrance } from "@/lib/types";
-import { cn } from "@/lib/ui";
+import { cn, releaseYear } from "@/lib/ui";
 
 type Props = {
   fragrance: Fragrance;
@@ -37,7 +37,7 @@ export function FragranceCard({ fragrance, score, note, className }: Props) {
           {fragrance.name}
         </h3>
         <p className="mt-0.5 text-[13px] text-ink-soft">
-          {fragrance.concentration} · {fragrance.year}
+          {fragrance.concentration} · {releaseYear(fragrance.year)}
         </p>
 
         <AccordRibbon accords={fragrance.accords} className="mt-3" />

@@ -45,6 +45,7 @@ function emptyRequirements(): Requirements {
     currency: null,
     gender: null,
     concentration: null,
+    houseTypes: [],
     similarTo: null,
     avoidSweet: false,
     unmatched: [],
@@ -468,7 +469,8 @@ export default function ConsultantPage() {
               </button>
             </div>
             <p className="mt-2 px-1 text-[10.5px] leading-snug text-ink-soft">
-              Answers use the demo catalogue only. No prices, ratings or reviews are invented.
+              Answers use the 10ML catalogue only. No ratings or reviews are invented, and
+              every price is marked est. price.
             </p>
           </form>
         </div>

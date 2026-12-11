@@ -295,7 +295,7 @@ export default function DiscoverPage() {
         <EmptyState
           icon={Search}
           title="Nothing matches that combination"
-          body="The demo catalogue holds 26 fragrances. Try fewer accords, or ask the consultant to look for the closest available profile."
+          body={`The catalogue holds ${CATALOGUE_META.count ?? searchCatalogue("").length} fragrances. Try fewer accords, or ask the consultant to look for the closest available profile.`}
           action={
             <button type="button" className="btn btn-outline btn-sm" onClick={reset}>
               Clear filters
@@ -311,8 +311,16 @@ export default function DiscoverPage() {
       )}
 
       <p className="border-t border-line pt-4 text-[12px] leading-relaxed text-ink-soft">
-        Source: {CATALOGUE_META.name}. {CATALOGUE_META.note} Ratings, prices and review counts are
-        not included.
+        Source: {CATALOGUE_META.name}. {CATALOGUE_META.note}{" "}
+        <a
+          href="https://10ml.com/perfume-api"
+          target="_blank"
+          rel="noreferrer"
+          className="link"
+        >
+          Data: 10ML Fragrance Index
+        </a>
+        .
       </p>
     </div>
   );

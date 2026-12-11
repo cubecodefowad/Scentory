@@ -42,10 +42,34 @@ const OCCASION_WORDS: Record<string, string[]> = {
   office: ["office", "work", "meeting", "professional", "boardroom"],
   evening: ["evening", "night", "dinner", "party", "celebration"],
   date: ["date", "romantic", "intimate"],
-  daily: ["everyday", "daily", "signature", "daytime", "casual"],
+  daily: ["everyday", "daily", "signature", "daytime", "casual", "morning"],
   formal: ["formal", "wedding", "black tie", "occasion"],
   summer: ["beach", "vacation", "holiday"],
   gym: ["gym", "sport", "training"],
+};
+
+/** Free-text spots the source tags with words, mapped onto our occasion keys. */
+const CATALOGUE_OCCASIONS: Record<string, string> = {
+  daytime: "daily",
+  casual: "daily",
+  daily: "daily",
+  morning: "daily",
+  office: "office",
+  work: "office",
+  evening: "evening",
+  night: "evening",
+  "date night": "date",
+  date: "date",
+  romantic: "date",
+  "special occasion": "formal",
+  formal: "formal",
+  wedding: "formal",
+  "black tie": "formal",
+  gym: "gym",
+  sport: "gym",
+  beach: "summer",
+  vacation: "summer",
+  holiday: "summer",
 };
 
 const NEGATION =
@@ -160,6 +184,7 @@ export function emptyRequirements(): Requirements {
     currency: null,
     gender: null,
     concentration: null,
+    houseTypes: [],
     similarTo: null,
     avoidSweet: false,
     unmatched: [],
@@ -212,6 +237,10 @@ export function parseRequirements(raw: string): Requirements {
     concentrationWord && !isNegated(text, text.indexOf(concentrationWord))
       ? concentrationWord
       : null;
+
+  const houseTypes = /\b(arab|arabian|gulf|khaleeji|khaleej|middle[ -]eastern)\b/i.test(text)
+    ? ["middle-eastern"]
+    : [];
 
   const similarTo = /similar|alternative|closest|instead of|reminds me/.test(text)
     ? findSimilarFragment(text)
@@ -266,6 +295,7 @@ export function parseRequirements(raw: string): Requirements {
     currency,
     gender,
     concentration,
+    houseTypes,
     similarTo,
     avoidSweet:
       /\b(no|not|nothing|without|avoid|hate|dislike|don'?t like)\b[^.!,;]{0,24}\b(sweet|sweetness|gourmand|sugar)\b/i.test(
@@ -299,6 +329,16 @@ export function groupStrength(fragrance: Fragrance, group: string[]): number {
 }
 
 export function seasonFit(fragrance: Fragrance): { season: string; fit: number }[] {
+  // A catalogue season tag is evidence; accords are only a reading. Use the
+  // tag when the source gives one, and keep the accord reading as fallback.
+  const tagged = (fragrance.seasons ?? []).map((season) => season.toLowerCase());
+  if (tagged.length > 0) {
+    return ["winter", "summer", "spring", "autumn"].map((season) => ({
+      season,
+      fit: tagged.includes(season) ? 0.9 : 0.1,
+    }));
+  }
+
   const warm = fragrance.accords
     .filter((a) => WARM_ACCORDS.includes(a.name))
     .reduce((sum, a) => sum + a.weight, 0);
@@ -324,6 +364,19 @@ export function seasonFit(fragrance: Fragrance): { season: string; fit: number }
 }
 
 export function occasionFit(fragrance: Fragrance): { occasion: string; fit: number }[] {
+  const keys = ["office", "evening", "date", "daily", "formal", "summer", "gym"];
+  const tagged = new Set(
+    (fragrance.occasions ?? []).map(
+      (occasion) => CATALOGUE_OCCASIONS[occasion.toLowerCase()] ?? occasion.toLowerCase(),
+    ),
+  );
+  if (keys.some((key) => tagged.has(key))) {
+    return keys.map((occasion) => ({
+      occasion,
+      fit: tagged.has(occasion) ? 0.9 : 0.1,
+    }));
+  }
+
   const fresh = groupStrength(fragrance, ["Fresh", "Citrus", "Aquatic", "Aromatic", "Green"]);
   const sweet = groupStrength(fragrance, ["Sweet", "Vanilla", "Gourmand", "Honey", "Praline"]);
   const smoke = groupStrength(fragrance, ATTRIBUTE_GROUPS.smoky);
@@ -446,6 +499,7 @@ function hasSignal(requirements: Requirements): boolean {
     requirements.budget !== null ||
     requirements.gender !== null ||
     requirements.concentration !== null ||
+    requirements.houseTypes.length > 0 ||
     requirements.similarTo !== null ||
     requirements.excludeNotes.length > 0 ||
     requirements.excludeAccords.length > 0 ||
@@ -515,6 +569,10 @@ export function recommend(
       fragrance.gender !== "Unisex"
     ) {
       return false;
+    }
+    if (requirements.houseTypes.length > 0) {
+      const type = (fragrance.houseType ?? "").toLowerCase();
+      if (!requirements.houseTypes.includes(type)) return false;
     }
     if (requirements.avoidSweet && groupStrength(fragrance, ATTRIBUTE_GROUPS.sweet) > 0.5) {
       return false;
@@ -756,9 +814,16 @@ export function explain(item: ScoredFragrance, requirements: Requirements) {
   }
 
   if (requirements.seasons.length > 0 && bestSeason) {
-    reasons.push(
-      `Its accords lean ${bestSeason.season} (${Math.round(bestSeason.fit * 100)}% seasonal weight).`,
+    const tagged = (fragrance.seasons ?? []).filter((season) =>
+      requirements.seasons.includes(season.toLowerCase()),
     );
+    if (tagged.length > 0) {
+      reasons.push(`The catalogue tags it for ${tagged.join(" and ")}.`);
+    } else {
+      reasons.push(
+        `Its accords lean ${bestSeason.season} (${Math.round(bestSeason.fit * 100)}% seasonal weight).`,
+      );
+    }
   }
 
   if (requirements.occasions.length > 0) {

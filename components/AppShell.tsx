@@ -17,6 +17,7 @@ import {
   UserRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { CATALOGUE_META } from "@/lib/catalogue";
 import { useScentory } from "@/lib/store";
 import { cn } from "@/lib/ui";
 
@@ -144,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/profile#data"
               className="block px-2.5 text-[12px] leading-snug text-ink-soft transition-colors hover:text-ink"
             >
-              Demo catalogue · 26 fragrances
+              10ML catalogue · {CATALOGUE_META.count ?? 0} fragrances
             </Link>
 
             <div className="flex items-center justify-between gap-2">

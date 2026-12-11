@@ -12,6 +12,7 @@ import { getFragrance, notesOf } from "@/lib/catalogue";
 import { occasionFit, seasonFit, similarity } from "@/lib/engine";
 import { useScentory } from "@/lib/store";
 import type { Fragrance } from "@/lib/types";
+import { releaseYear } from "@/lib/ui";
 
 function comparison(a: Fragrance, b: Fragrance) {
   const sharedAccords = a.accords
@@ -150,7 +151,7 @@ export default function ComparePage() {
                             {fragrance.name}
                           </h2>
                           <p className="mt-0.5 text-[11.5px] text-ink-soft">
-                            {fragrance.concentration} · {fragrance.year}
+                            {fragrance.concentration} · {releaseYear(fragrance.year)}
                           </p>
                           <AccordRibbon accords={fragrance.accords} count={4} className="mt-2.5" />
                         </div>
@@ -187,7 +188,7 @@ export default function ComparePage() {
               },
               {
                 label: "Released",
-                render: (f: Fragrance) => String(f.year),
+                render: (f: Fragrance) => releaseYear(f.year),
               },
               {
                 label: "Perfumer",
@@ -210,14 +211,14 @@ export default function ComparePage() {
                 render: (f: Fragrance) => f.notes.base.join(", "),
               },
               {
-                label: "Strongest season (derived)",
+                label: "Strongest season",
                 render: (f: Fragrance) => {
                   const best = [...seasonFit(f)].sort((a, b) => b.fit - a.fit)[0];
                   return `${best.season} · ${Math.round(best.fit * 100)}%`;
                 },
               },
               {
-                label: "Strongest occasion (derived)",
+                label: "Strongest occasion",
                 render: (f: Fragrance) => {
                   const best = [...occasionFit(f)].sort((a, b) => b.fit - a.fit)[0];
                   return `${best.occasion} · ${Math.round(best.fit * 100)}%`;
@@ -306,8 +307,9 @@ export default function ComparePage() {
                   <p className="label mb-1.5">Summary</p>
                   <p className="text-[12.5px] leading-relaxed">
                     {a.name} reads {data.seasonA.season} / {data.occasionA.occasion}; {b.name}{" "}
-                    reads {data.seasonB.season} / {data.occasionB.occasion}. These are derived
-                    from accords, not tested performance.
+                    reads {data.seasonB.season} / {data.occasionB.occasion}. These come from
+                    catalogue tags where present, otherwise from accords. They are not tested
+                    performance.
                   </p>
                 </div>
               </div>
