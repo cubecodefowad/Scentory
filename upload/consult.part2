@@ -1,0 +1,214 @@
+  raw: string,
+): Requirements {
+  const base = parseRequirements(raw);
+  return {
+    ...base,
+    raw,
+    notes: Array.from(new Set([...classification.notes, ...base.notes])).slice(0, 12),
+    accords: Array.from(
+      new Set([...classification.accords.map(titleCase), ...base.accords]),
+    ),
+    families: Array.from(new Set([...classification.families, ...base.families])),
+    brands: Array.from(new Set([...classification.brands, ...base.brands])),
+    excludeNotes: classification.excludeNotes,
+    excludeAccords: classification.excludeAccords.map(titleCase),
+    excludeFamilies: [],
+    excludeBrands: [],
+    seasons: classification.seasons,
+    occasions: classification.occasions,
+    gender: classification.gender,
+    concentration: classification.concentration,
+    houseTypes: isMiddleEast(classification.region) ? ["middle-eastern"] : [],
+    budget: classification.maxBudgetSar,
+    currency: classification.maxBudgetSar ? "SAR" : null,
+    avoidSweet: classification.avoidSweet,
+  };
+}
+
+export type ShortlistItem = { fragrance: Fragrance; score: number };
+
+/**
+ * Hard exclusions run before Gemini sees anything. Gemini ranks what is left;
+ * it never gets a chance to override a constraint the user set.
+ */
+export function buildShortlist(
+  classification: Classification,
+  requirements: Requirements,
+  prefs: Preferences | null,
+  ownedIds: string[],
+  limit = 40,
+): ShortlistItem[] {
+  const excludedNotes = classification.excludeNotes.map((note) => note.toLowerCase());
+  const excludedAccords = new Set(
+    classification.excludeAccords.flatMap((accord) => {
+      const group = ATTRIBUTE_GROUPS[accord.toLowerCase()];
+      return group ?? [titleCase(accord)];
+    }),
+  );
+  const owned = new Set(ownedIds);
+  const disliked = new Set(prefs?.dislikedIds ?? []);
+  const dislikedAccords = new Set(prefs?.dislikedAccords ?? []);
+  const dislikedNotes = (prefs?.dislikedNotes ?? []).map((note) => note.toLowerCase());
+  const brands = classification.brands.map((brand) => brand.toLowerCase());
+
+  return CATALOGUE.filter((fragrance) => {
+    if (owned.has(fragrance.id) || disliked.has(fragrance.id)) return false;
+    if (brands.length > 0 && !brands.includes(fragrance.brand.toLowerCase())) {
+      return false;
+    }
+    if (
+      requirements.houseTypes.length > 0 &&
+      !requirements.houseTypes.includes((fragrance.houseType ?? "").toLowerCase())
+    ) {
+      return false;
+    }
+    if (classification.seasons.length > 0) {
+      const tags = (fragrance.seasons ?? []).map((season) => season.toLowerCase());
+      if (!classification.seasons.some((season) => tags.includes(season))) return false;
+    }
+    if (
+      classification.gender &&
+      classification.gender !== "Unisex" &&
+      fragrance.gender !== classification.gender &&
+      fragrance.gender !== "Unisex"
+    ) {
+      return false;
+    }
+    if (
+      classification.concentration &&
+      !fragrance.concentration.toLowerCase().includes(classification.concentration.toLowerCase())
+    ) {
+      return false;
+    }
+    if (classification.maxBudgetSar) {
+      const price = priceView(fragrance);
+      const low = price.priceSar ?? price.minSar ?? 0;
+      if (low > classification.maxBudgetSar) return false;
+    }
+    if (
+      (classification.avoidSweet || requirements.avoidSweet) &&
+      groupStrength(fragrance, ATTRIBUTE_GROUPS.sweet) > 0.5
+    ) {
+      return false;
+    }
+    const fragranceNotes = notesOf(fragrance).map((note) => note.toLowerCase());
+    if (
+      fragranceNotes.some((entry) =>
+        excludedNotes.some((note) => entry.includes(note)),
+      )
+    ) {
+      return false;
+    }
+    if (
+      fragranceNotes.some((entry) =>
+        dislikedNotes.some((note) => entry.includes(note)),
+      )
+    ) {
+      return false;
+    }
+    if (fragrance.accords.some((accord) => excludedAccords.has(accord.name))) return false;
+    if (fragrance.accords.some((accord) => dislikedAccords.has(accord.name))) return false;
+    return true;
+  })
+    .map((fragrance) => ({
+      fragrance,
+      score: scoreFragrance(fragrance, requirements, prefs).score,
+    }))
+    .sort(
+      (a, b) => b.score - a.score || a.fragrance.name.localeCompare(b.fragrance.name),
+    )
+    .slice(0, limit);
+}
+
+/** The compact candidate list Gemini may choose from. */
+export function shortlistPayload(shortlist: ShortlistItem[]) {
+  return shortlist.map(({ fragrance }) => ({
+    id: fragrance.id,
+    name: fragrance.name,
+    house: fragrance.brand,
+    family: fragrance.family,
+    concentration: fragrance.concentration,
+    seasons: fragrance.seasons ?? [],
+    occasions: fragrance.occasions ?? [],
+    accords: fragrance.accords.map((accord) => accord.name),
+    notes: notesOf(fragrance).slice(0, 8),
+  }));
+}
+
+function cleanSentence(value: unknown, max = 240): string {
+  return text(value).replace(/\s+/g, " ").slice(0, max);
+}
+
+/** Keep only picks whose id is in the shortlist and that have both sentences. */
+export function cardsFromPicks(
+  picks: ConsultPick[],
+  shortlist: ShortlistItem[],
+  requirements: Requirements,
+  prefs: Preferences | null,
+): Recommendation[] {
+  const byId = new Map(shortlist.map((item) => [item.fragrance.id, item]));
+  const cards: Recommendation[] = [];
+  for (const pick of picks) {
+    const item = byId.get(text(pick.id));
+    if (!item) continue;
+    if (cards.some((card) => card.fragranceId === item.fragrance.id)) continue;
+    const reason = cleanSentence(pick.reason);
+    const drawback = cleanSentence(pick.drawback);
+    if (!reason || !drawback) continue;
+    cards.push({
+      fragranceId: item.fragrance.id,
+      score: scoreFragrance(item.fragrance, requirements, prefs).score,
+      matched: [],
+      reasons: [reason],
+      drawbacks: [drawback],
+    });
+    if (cards.length >= 5) break;
+  }
+  return cards;
+}
+
+/** Last few user turns plus the new message, for the local parser's memory. */
+export function conversationText(message: string, history: ConsultTurn[]): string {
+  const earlier = history
+    .filter((turn) => turn.role === "user")
+    .map((turn) => turn.content)
+    .slice(-2);
+  return [...earlier, message].join(". ");
+}
+
+/** The no-key path: the same deterministic engine the app already used. */
+export function localAnswer(
+  message: string,
+  history: ConsultTurn[],
+  prefs: Preferences | null,
+  ownedIds: string[],
+): ConsultAnswer {
+  const parsed = parseRequirements(conversationText(message, history));
+  const result = recommend(parsed, {
+    prefs,
+    personalisation: prefs?.personalisation ?? false,
+    ownedIds,
+    limit: 4,
+  });
+  const cards: Recommendation[] = result.items.map((item) => {
+    const { reasons, drawbacks } = explain(item, parsed);
+    return {
+      fragranceId: item.fragrance.id,
+      score: item.score,
+      matched: item.matched,
+      reasons,
+      drawbacks,
+    };
+  });
+  const needsClarification = result.needsClarification === true;
+  return {
+    mode: "local",
+    intro: needsClarification
+      ? (result.followUp as string)
+      : composeIntro(parsed, cards, result.notices),
+    cards: needsClarification ? [] : cards,
+    followUp: needsClarification ? result.followUp : null,
+    chips: needsClarification ? clarifyChips() : followUpChips(parsed),
+    needsClarification,
+  };
+}
