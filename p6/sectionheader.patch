@@ -1,0 +1,27 @@
+diff --git a/components/SectionHeader.tsx b/components/SectionHeader.tsx
+index 119c0dc..1d70720 100644
+--- a/components/SectionHeader.tsx
++++ b/components/SectionHeader.tsx
+@@ -13,7 +13,12 @@ type Props = {
+ 
+ export function SectionHeader({ title, eyebrow, action, children, className }: Props) {
+   return (
+-    <div className={cn("mb-4 flex items-end justify-between gap-5", className)}>
++    <div
++      className={cn(
++        "mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-5",
++        className,
++      )}
++    >
+       <div className="min-w-0">
+         {eyebrow ? <p className="mb-1 text-[12px] text-ink-soft">{eyebrow}</p> : null}
+         <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{title}</h2>
+@@ -26,7 +31,7 @@ export function SectionHeader({ title, eyebrow, action, children, className }: P
+       {action ? (
+         <Link
+           href={action.href}
+-          className="link inline-flex shrink-0 items-center gap-0.5 pb-0.5 text-[13px]"
++          className="link inline-flex shrink-0 items-center gap-0.5 self-start text-[13px] sm:self-auto sm:pb-0.5"
+         >
+           {action.label}
+           <ArrowUpRight size={13} strokeWidth={1.9} />

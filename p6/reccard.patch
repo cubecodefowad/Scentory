@@ -1,0 +1,17 @@
+diff --git a/components/RecommendationCard.tsx b/components/RecommendationCard.tsx
+index bbd695f..613e902 100644
+--- a/components/RecommendationCard.tsx
++++ b/components/RecommendationCard.tsx
+@@ -47,7 +47,11 @@ export function RecommendationCard({
+           className="flex h-[96px] w-[76px] shrink-0 items-center justify-center rounded-xl border border-line bg-surface-2"
+           aria-label={`Open ${fragrance.name}`}
+         >
+-          <Bottle accords={fragrance.accords} className="h-[78px]" />
++          <Bottle
++            accords={fragrance.accords}
++            className="h-[78px]"
++            label={`${fragrance.name} bottle illustration`}
++          />
+         </Link>
+         <div className="min-w-0 flex-1">
+           <div className="flex items-start justify-between gap-3">

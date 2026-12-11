@@ -1,0 +1,30 @@
+diff --git a/components/FragranceCard.tsx b/components/FragranceCard.tsx
+index 776b5a1..d1eeb4f 100644
+--- a/components/FragranceCard.tsx
++++ b/components/FragranceCard.tsx
+@@ -32,7 +32,11 @@ export function FragranceCard({ fragrance, score, note, className }: Props) {
+       )}
+     >
+       <div className="relative flex h-[160px] items-center justify-center border-b border-line bg-surface-2">
+-        <Bottle accords={fragrance.accords} className="h-[110px]" />
++        <Bottle
++          accords={fragrance.accords}
++          className="h-[110px]"
++          label={`${fragrance.name} bottle illustration`}
++        />
+         {typeof score === "number" ? (
+           <span className="num absolute right-3 top-3 rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink">
+             {score}%
+@@ -42,10 +46,10 @@ export function FragranceCard({ fragrance, score, note, className }: Props) {
+ 
+       <div className="flex flex-1 flex-col p-4">
+         <p className="truncate text-[12px] text-ink-soft">{fragrance.brand}</p>
+-        <h3 className="mt-0.5 text-[17px] font-semibold leading-snug tracking-[-0.02em]">
++        <h3 className="mt-0.5 line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.02em]">
+           {fragrance.name}
+         </h3>
+-        <p className="mt-0.5 text-[13px] text-ink-soft">
++        <p className="mt-0.5 truncate text-[13px] text-ink-soft">
+           {fragrance.concentration} · {releaseYear(fragrance.year)}
+         </p>
+         <div className="mt-1">
