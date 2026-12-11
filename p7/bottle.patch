@@ -1,0 +1,13 @@
+diff --git a/components/Bottle.tsx b/components/Bottle.tsx
+index 00ae46c..8f3d2b4 100644
+--- a/components/Bottle.tsx
++++ b/components/Bottle.tsx
+@@ -31,7 +31,7 @@ export function Bottle({ className, label = "Bottle illustration" }: Props) {
+         height="110"
+         rx="14"
+         fill="var(--bottle)"
+-        stroke="var(--line-strong)"
++        stroke="var(--bottle-line)"
+         strokeWidth="1.2"
+       />
+       <path
