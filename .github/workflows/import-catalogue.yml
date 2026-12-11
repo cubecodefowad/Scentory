@@ -1,0 +1,38 @@
+name: Import catalogue
+
+# Rebuilds data/catalogue.json from the 10ML Fragrance Index and commits it.
+# Run it by hand from the Actions tab, or with the GitHub CLI:
+#   gh workflow run import-catalogue.yml -f target=2400
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "How many perfumes to import (minimum 2000)"
+        required: false
+        default: "2400"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Import from the 10ML Fragrance Index
+        run: node scripts/import-catalogue.mjs --target=${{ inputs.target }}
+      - name: Commit the catalogue
+        run: |
+          git config user.name "scentory-import"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/catalogue.json
+          if git diff --cached --quiet; then
+            echo "Catalogue unchanged."
+          else
+            git commit -m "Import 10ML catalogue"
+            git push
+          fi
