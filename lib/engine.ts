@@ -49,7 +49,7 @@ const OCCASION_WORDS: Record<string, string[]> = {
 };
 
 const NEGATION =
-  /\b(without|no|not|avoid|avoiding|excluding|except|hate|hates|dislike|dislikes|don'?t like|do not like|can'?t stand|skip|minus|never)\b/i;
+  /\b(without|no|not|nothing|avoid|avoiding|excluding|except|hate|hates|dislike|dislikes|don'?t like|do not like|can'?t stand|skip|minus|never)\b/i;
 
 const CONCENTRATION_WORDS = ["eau de parfum", "eau de toilette", "extrait", "cologne", "parfum"];
 
@@ -75,6 +75,16 @@ function isNegated(text: string, index: number): boolean {
   return NEGATION.test(clause);
 }
 
+/**
+ * The accord a negated word names. "Not a citrus cologne" removes citrus only,
+ * not the whole fresh group. A group word with no accord of its own ("clean",
+ * "dark", "dry") still removes its group.
+ */
+function negatedAccords(group: string[], word: string): string[] {
+  const exact = group.find((entry) => entry.toLowerCase() === word);
+  return exact ? [exact] : group;
+}
+
 function matchAccordTerms(text: string) {
   const wanted: string[] = [];
   const excluded: string[] = [];
@@ -84,7 +94,7 @@ function matchAccordTerms(text: string) {
     for (const word of [key, ...group.map((g) => g.toLowerCase())]) {
       const index = text.indexOf(word);
       if (index === -1) continue;
-      if (isNegated(text, index)) excluded.push(...group);
+      if (isNegated(text, index)) excluded.push(...negatedAccords(group, word));
       else wanted.push(...group);
       found.push(key);
       break;
@@ -197,8 +207,11 @@ export function parseRequirements(raw: string): Requirements {
   else if (/\bwomen'?s?\b|feminine|\bfor her\b/.test(text)) gender = "Women";
   else if (/unisex/.test(text)) gender = "Unisex";
 
+  const concentrationWord = CONCENTRATION_WORDS.find((word) => text.includes(word)) ?? null;
   const concentration =
-    CONCENTRATION_WORDS.find((word) => text.includes(word)) ?? null;
+    concentrationWord && !isNegated(text, text.indexOf(concentrationWord))
+      ? concentrationWord
+      : null;
 
   const similarTo = /similar|alternative|closest|instead of|reminds me/.test(text)
     ? findSimilarFragment(text)
@@ -233,11 +246,14 @@ export function parseRequirements(raw: string): Requirements {
     .split(/\s+/)
     .filter((word) => word.length > 3 && !knownWords.includes(word));
 
+  const excludedNotes = new Set(notes.excluded);
+  const excludedAccords = new Set(accords.excluded);
+
   return {
     intent,
     raw,
-    notes: unique(notes.wanted),
-    accords: unique(accords.wanted),
+    notes: unique(notes.wanted).filter((note) => !excludedNotes.has(note)),
+    accords: unique(accords.wanted).filter((accord) => !excludedAccords.has(accord)),
     families: unique(families.wanted),
     brands,
     excludeNotes: notes.excluded,
@@ -252,7 +268,7 @@ export function parseRequirements(raw: string): Requirements {
     concentration,
     similarTo,
     avoidSweet:
-      /\b(no|not|without|avoid|hate|dislike|don'?t like)\b[^.!,;]{0,24}\b(sweet|sweetness|gourmand|sugar|vanilla)\b/i.test(
+      /\b(no|not|nothing|without|avoid|hate|dislike|don'?t like)\b[^.!,;]{0,24}\b(sweet|sweetness|gourmand|sugar)\b/i.test(
         text,
       ),
     unmatched,
@@ -401,7 +417,43 @@ export type RecommendResult = {
   items: ScoredFragrance[];
   notices: string[];
   followUp: string | null;
+  /** True when the message named nothing rankable and one question is needed. */
+  needsClarification?: boolean;
 };
+
+/** Stable hash so equal scores keep a different order for different messages. */
+function hashString(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+const CLARIFY_QUESTION =
+  "What should it feel like — dry and smoky, clean and citrusy, or warm and sweet?";
+
+/** True when the message names something the engine can rank against. */
+function hasSignal(requirements: Requirements): boolean {
+  return (
+    requirements.notes.length > 0 ||
+    requirements.accords.length > 0 ||
+    requirements.families.length > 0 ||
+    requirements.brands.length > 0 ||
+    requirements.seasons.length > 0 ||
+    requirements.occasions.length > 0 ||
+    requirements.budget !== null ||
+    requirements.gender !== null ||
+    requirements.concentration !== null ||
+    requirements.similarTo !== null ||
+    requirements.excludeNotes.length > 0 ||
+    requirements.excludeAccords.length > 0 ||
+    requirements.excludeFamilies.length > 0 ||
+    requirements.excludeBrands.length > 0 ||
+    requirements.avoidSweet
+  );
+}
 
 export function recommend(
   requirements: Requirements,
@@ -410,6 +462,15 @@ export function recommend(
   const prefs = options.personalisation === false ? null : options.prefs ?? null;
   const owned = new Set(options.includeOwned ? [] : options.ownedIds ?? []);
   const notices: string[] = [];
+
+  if (!hasSignal(requirements)) {
+    return {
+      items: [],
+      notices: [],
+      followUp: CLARIFY_QUESTION,
+      needsClarification: true,
+    };
+  }
 
   if (requirements.budget !== null) {
     notices.push(
@@ -442,7 +503,11 @@ export function recommend(
     if (fragrance.accords.some((a) => excludedAccords.has(a.name))) return false;
     if (notesOf(fragrance).some((n) => excludedNotes.has(n.toLowerCase()))) return false;
     if (requirements.excludeBrands.includes(fragrance.brand)) return false;
-    if (requirements.concentration && fragrance.concentration.toLowerCase() !== requirements.concentration) return false;
+    if (
+      requirements.concentration &&
+      !fragrance.concentration.toLowerCase().includes(requirements.concentration)
+    )
+      return false;
     if (
       requirements.gender &&
       requirements.gender !== "Unisex" &&
@@ -471,9 +536,28 @@ export function recommend(
     return { items, notices, followUp: null };
   }
 
+  const seed = hashString(requirements.raw.trim().toLowerCase());
+  const signals = [
+    requirements.notes.length,
+    requirements.accords.length,
+    requirements.families.length,
+    requirements.brands.length,
+    requirements.seasons.length,
+    requirements.occasions.length,
+    requirements.budget !== null ? 1 : 0,
+    requirements.gender !== null ? 1 : 0,
+    requirements.concentration !== null ? 1 : 0,
+    requirements.similarTo !== null ? 1 : 0,
+  ].filter((count) => count > 0).length;
+  // Weak input (one signal or none) is grouped into bands, so the stable hash
+  // decides the order and two different messages do not repeat the same four.
+  const weak = signals <= 1;
+  const band = (score: number) => (weak ? Math.round(score / 10) * 10 : score);
   const scored = hardFiltered
     .map((fragrance) => scoreFragrance(fragrance, requirements, prefs))
-    .sort((a, b) => b.score - a.score);
+    .map((item) => ({ item, tie: hashString(`${seed}:${item.fragrance.id}`) }))
+    .sort((a, b) => band(b.item.score) - band(a.item.score) || a.tie - b.tie)
+    .map((entry) => entry.item);
 
   const filtered = scored.filter((item) => item.score > 0);
   const items = (filtered.length > 0 ? filtered : scored).slice(0, options.limit ?? 6);
