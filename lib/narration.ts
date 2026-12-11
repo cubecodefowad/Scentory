@@ -27,10 +27,12 @@ export function composeIntro(
     );
   }
 
-  const named = [
-    ...requirements.notes,
-    ...requirements.accords.map((accord) => accord.toLowerCase()),
-  ].slice(0, 3);
+  const named = Array.from(
+    new Set([
+      ...requirements.notes.map((note) => note.toLowerCase()),
+      ...requirements.accords.map((accord) => accord.toLowerCase()),
+    ]),
+  ).slice(0, 3);
   if (named.length > 0) {
     parts.push(`Matching on ${named.join(", ")}.`);
   } else if (requirements.families.length > 0) {
@@ -63,5 +65,7 @@ export function constraintSummary(requirements: Requirements): string[] {
   if (requirements.seasons.length) lines.push(`Season: ${requirements.seasons.join(", ")}`);
   if (requirements.occasions.length) lines.push(`Occasion: ${requirements.occasions.join(", ")}`);
   if (requirements.gender) lines.push(`Cut: ${requirements.gender}`);
+  if (requirements.houseTypes.includes("middle-eastern"))
+    lines.push("Arab or Gulf house");
   return lines;
 }

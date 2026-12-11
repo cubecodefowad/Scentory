@@ -16,6 +16,10 @@ export function money(
   })}`;
 }
 
+export function releaseYear(year: number | null | undefined): string {
+  return year && year > 0 ? String(year) : "Not listed";
+}
+
 export function pricePerMl(price: number | null, size: number | null): number | null {
   if (!price || !size || size <= 0) return null;
   return Math.round((price / size) * 100) / 100;

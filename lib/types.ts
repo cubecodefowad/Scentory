@@ -18,6 +18,29 @@ export type Fragrance = {
   description: string;
   notes: NoteLayers;
   accords: Accord[];
+  /** Catalogue season tags, lower-case, when the source gives them. */
+  seasons?: string[];
+  /** Catalogue occasion tags, lower-case, when the source gives them. */
+  occasions?: string[];
+  /** Free style words from the source, e.g. sweet, gourmand, spicy. */
+  styles?: string[];
+  houseCountry?: string | null;
+  houseType?: string | null;
+  /** A real shop price in SAR, when a source supplies one. */
+  priceSar?: number | null;
+};
+
+export type CatalogueMeta = {
+  name: string;
+  sourceVersion: string;
+  note: string;
+  source?: string;
+  sourceUrl?: string;
+  credit?: string;
+  licence?: string;
+  importedAt?: string;
+  count?: number;
+  arabCount?: number;
 };
 
 export type Ownership = {
@@ -126,6 +149,8 @@ export type Requirements = {
   currency: string | null;
   gender: string | null;
   concentration: string | null;
+  /** House types such as "middle-eastern", parsed from "Arab house". */
+  houseTypes: string[];
   similarTo: Fragrance | null;
   avoidSweet: boolean;
   unmatched: string[];

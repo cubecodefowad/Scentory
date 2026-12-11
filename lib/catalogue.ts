@@ -1,8 +1,8 @@
 import data from "@/data/catalogue.json";
-import type { Fragrance } from "./types";
+import type { CatalogueMeta, Fragrance } from "./types";
 
 type CatalogueFile = {
-  meta: { name: string; sourceVersion: string; note: string };
+  meta: CatalogueMeta;
   fragrances: Fragrance[];
 };
 
