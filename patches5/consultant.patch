@@ -1,0 +1,36 @@
+diff --git a/app/(app)/consultant/page.tsx b/app/(app)/consultant/page.tsx
+index 5289055..c00d50d 100644
+--- a/app/(app)/consultant/page.tsx
++++ b/app/(app)/consultant/page.tsx
+@@ -119,13 +119,15 @@ export default function ConsultantPage() {
+         }));
+ 
+         let answer: ConsultAnswer | null = null;
++        let limited = false;
+         try {
+           const response = await fetch("/api/consult", {
+             method: "POST",
+             headers: { "Content-Type": "application/json" },
+             body: JSON.stringify({ message: trimmed, history, prefs, ownedIds }),
+           });
+-          if (response.ok) answer = (await response.json()) as ConsultAnswer;
++          if (response.status === 429) limited = true;
++          else if (response.ok) answer = (await response.json()) as ConsultAnswer;
+         } catch {
+           /* The local answer below stands. */
+         }
+@@ -160,6 +162,14 @@ export default function ConsultantPage() {
+           };
+         }
+ 
++        if (limited) {
++          answer = {
++            ...answer,
++            mode: "local",
++            intro: `Too many requests. Try again in a minute. ${answer.intro}`,
++          };
++        }
++
+         const assistant: Message = {
+           id: uid("msg"),
+           role: "assistant",
