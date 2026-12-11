@@ -5,7 +5,7 @@ import { ArrowUpRight, Bookmark, Check, Plus } from "lucide-react";
 import { AccordRibbon } from "./AccordRibbon";
 import { Bottle } from "./Bottle";
 import type { Fragrance, Recommendation } from "@/lib/types";
-import { cn } from "@/lib/ui";
+import { cn, releaseYear } from "@/lib/ui";
 
 type Props = {
   fragrance: Fragrance;
@@ -59,7 +59,7 @@ export function RecommendationCard({
             </span>
           </div>
           <p className="mt-0.5 truncate text-[12px] text-ink-soft">
-            {fragrance.concentration} · {fragrance.year} · {fragrance.family}
+            {fragrance.concentration} · {releaseYear(fragrance.year)} · {fragrance.family}
           </p>
           <AccordRibbon accords={fragrance.accords} className="mt-2.5" count={4} />
           {recommendation.matched.length > 0 ? (
