@@ -8,16 +8,23 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 
 const ERRORS: Record<string, string> = {
   invalid_credentials: "That email and password do not match.",
+  "invalid login credentials": "That email and password do not match.",
   email_not_confirmed: "Confirm your email first, or ask for a magic link.",
+  "email not confirmed": "Confirm your email first, or ask for a magic link.",
   user_already_exists: "An account with this email already exists. Sign in instead.",
+  "user already registered": "An account with this email already exists. Sign in instead.",
+  over_email_send_rate_limit: "Too many emails. Wait a minute and try again.",
   rate_limit: "Too many emails. Wait a minute and try again.",
+  "rate limit": "Too many emails. Wait a minute and try again.",
   missing_code: "That link is incomplete. Ask for a new one.",
   link_expired: "That link expired. Ask for a new one.",
 };
 
-function friendly(message: string): string {
-  const key = Object.keys(ERRORS).find((entry) => message.toLowerCase().includes(entry));
-  return key ? ERRORS[key] : message;
+/** Supabase sends a code for known errors and only a message for some. Try both. */
+function friendly(error: { message: string; code?: string }): string {
+  const haystack = `${error.code ?? ""} ${error.message}`.toLowerCase();
+  const key = Object.keys(ERRORS).find((entry) => haystack.includes(entry));
+  return key ? ERRORS[key] : error.message;
 }
 
 export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
@@ -67,7 +74,7 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/account` },
       });
       setBusy(false);
-      if (linkError) setError(friendly(linkError.message));
+      if (linkError) setError(friendly(linkError));
       else setMessage("Check your email for the sign-in link.");
       return;
     }
@@ -86,7 +93,7 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
       });
       setBusy(false);
       if (signUpError) {
-        setError(friendly(signUpError.message));
+        setError(friendly(signUpError));
         return;
       }
       if (data.session) {
@@ -101,7 +108,7 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInError) {
-      setError(friendly(signInError.message));
+      setError(friendly(signInError));
       return;
     }
     router.push("/account");
@@ -171,7 +178,7 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
             By creating an account you agree to the{" "}
             <Link href="/terms" className="link">
               Terms of Service
-            </Link>{" "}
+            </link>{" "}
             and the{" "}
             <Link href="/privacy" className="link">
               Privacy Policy
