@@ -2,7 +2,6 @@ name: authpanel-tag-fix
 on:
   push:
     branches: [main]
-    paths: [components/AuthPanel.tsx]
 permissions:
   contents: write
 jobs:
