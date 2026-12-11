@@ -132,9 +132,11 @@ function matchNotes(text: string) {
   const excluded: string[] = [];
   const allNotes = unique(CATALOGUE.flatMap(notesOf));
   for (const note of allNotes) {
-    const index = text.indexOf(note.toLowerCase());
-    if (index === -1) continue;
-    if (isNegated(text, index)) excluded.push(note);
+    // Whole words only: "first" must not match the note "fir".
+    const escaped = note.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = new RegExp(`\\b${escaped}\\b`, "i").exec(text);
+    if (!match) continue;
+    if (isNegated(text, match.index)) excluded.push(note);
     else wanted.push(note);
   }
   return { wanted, excluded };

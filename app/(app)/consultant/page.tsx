@@ -5,7 +5,8 @@ import { ArrowUp, MoveRight, Sparkles, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddOwnershipDialog } from "@/components/AddOwnershipDialog";
 import { RecommendationCard } from "@/components/RecommendationCard";
-import { getFragrance, notesOf } from "@/lib/catalogue";
+import { getFragrance } from "@/lib/catalogue";
+import type { ConsultAnswer } from "@/lib/consult";
 import { explain, parseRequirements, recommend } from "@/lib/engine";
 import { clarifyChips, composeIntro, constraintSummary, followUpChips } from "@/lib/narration";
 import { useScentory } from "@/lib/store";
@@ -94,7 +95,7 @@ export default function ConsultantPage() {
       setInput("");
       setThinking(true);
 
-      window.setTimeout(() => {
+      window.setTimeout(async () => {
         const parsed = parseRequirements(
           lastRequirements ? `${lastRequirements.raw}. ${trimmed}` : trimmed,
         );
@@ -110,80 +111,68 @@ export default function ConsultantPage() {
           parsed.families = lastRequirements.families;
           parsed.avoidSweet = parsed.avoidSweet || lastRequirements.avoidSweet;
         }
+        setLastRequirements(parsed);
 
-        const result = recommend(parsed, {
-          prefs,
-          personalisation: prefs.personalisation,
-          ownedIds,
-          limit: 4,
-        });
+        const history = messages.slice(-6).map((message) => ({
+          role: message.role,
+          content: message.content,
+        }));
 
-        const recommendations: Recommendation[] = result.items.map((item) => {
-          const { reasons, drawbacks } = explain(item, parsed);
-          return {
-            fragranceId: item.fragrance.id,
-            score: item.score,
-            matched: item.matched,
-            reasons,
-            drawbacks,
+        let answer: ConsultAnswer | null = null;
+        try {
+          const response = await fetch("/api/consult", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: trimmed, history, prefs, ownedIds }),
+          });
+          if (response.ok) answer = (await response.json()) as ConsultAnswer;
+        } catch {
+          /* The local answer below stands. */
+        }
+
+        if (!answer) {
+          const result = recommend(parsed, {
+            prefs,
+            personalisation: prefs.personalisation,
+            ownedIds,
+            limit: 4,
+          });
+          const cards: Recommendation[] = result.items.map((item) => {
+            const { reasons, drawbacks } = explain(item, parsed);
+            return {
+              fragranceId: item.fragrance.id,
+              score: item.score,
+              matched: item.matched,
+              reasons,
+              drawbacks,
+            };
+          });
+          const needsClarification = result.needsClarification === true;
+          answer = {
+            mode: "local",
+            intro: needsClarification
+              ? (result.followUp as string)
+              : composeIntro(parsed, cards, result.notices),
+            cards: needsClarification ? [] : cards,
+            followUp: needsClarification ? result.followUp : null,
+            chips: needsClarification ? clarifyChips() : [],
+            needsClarification,
           };
-        });
+        }
 
-        const needsClarification = result.needsClarification === true;
         const assistant: Message = {
           id: uid("msg"),
           role: "assistant",
-          content: needsClarification
-            ? (result.followUp as string)
-            : composeIntro(parsed, recommendations, result.notices),
-          cards: recommendations,
+          content: answer.intro,
+          cards: answer.cards,
+          engine: answer.mode,
         };
         const withAssistant = [...base, assistant];
         setMessages(withAssistant);
-        setLastRequirements(parsed);
-        setClarify(needsClarification ? clarifyChips() : null);
+        setMode(answer.mode);
+        setClarify(answer.needsClarification ? answer.chips : null);
         setThinking(false);
         persist(withAssistant, conversationId);
-
-        if (recommendations.length > 0) {
-          void fetch("/api/narrate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: trimmed,
-              intent: parsed.intent,
-              items: recommendations.map((card) => {
-                const fragrance = getFragrance(card.fragranceId);
-                return {
-                  id: card.fragranceId,
-                  name: fragrance?.name ?? "",
-                  brand: fragrance?.brand ?? "",
-                  family: fragrance?.family ?? "",
-                  notes: fragrance ? notesOf(fragrance).slice(0, 8) : [],
-                  accords: fragrance?.accords ?? [],
-                  score: card.score,
-                  matched: card.matched,
-                };
-              }),
-            }),
-          })
-            .then((response) => response.json())
-            .then((data: { mode?: string; summary?: string | null }) => {
-              if (data.summary) {
-                setMode(data.mode === "gemini" ? "gemini" : "local");
-                setMessages((current) =>
-                  current.map((message) =>
-                    message.id === assistant.id
-                      ? { ...message, content: data.summary as string }
-                      : message,
-                  ),
-                );
-              }
-            })
-            .catch(() => {
-              /* Local wording already stands. */
-            });
-        }
       }, 320);
     },
     [messages, lastRequirements, prefs, ownedIds, conversationId, persist],
@@ -235,12 +224,12 @@ export default function ConsultantPage() {
         <div className="flex items-center gap-2">
           <span
             className="chip cursor-default"
-            title="Ranking is deterministic. This shows who wrote the introductory sentences."
+            title="Gemini ranks a shortlist that code already filtered. Local match means the built-in engine answered."
           >
             <span
               className={cn("h-1.5 w-1.5 rounded-full", mode === "gemini" ? "bg-accent" : "bg-ink-soft/60")}
             />
-            {mode === "gemini" ? "Gemini narration" : "Local narration"}
+            {mode === "gemini" ? "Gemini picks" : "Local match"}
           </span>
           <button
             type="button"
@@ -348,9 +337,14 @@ export default function ConsultantPage() {
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-[12px] font-semibold text-ink-soft">
                         S
                       </span>
-                      <p className="max-w-[62ch] pt-0.5 text-[14px] leading-relaxed">
-                        {message.content}
-                      </p>
+                      <div className="min-w-0">
+                        <p className="max-w-[62ch] pt-0.5 text-[14px] leading-relaxed">
+                          {message.content}
+                        </p>
+                        <p className="mt-1 text-[10.5px] text-ink-soft">
+                          {message.engine === "gemini" ? "Chosen by Gemini" : "Local match"}
+                        </p>
+                      </div>
                     </div>
 
                     {message.cards && message.cards.length > 0 ? (

@@ -92,6 +92,8 @@ export type Message = {
   role: "user" | "assistant";
   content: string;
   cards?: Recommendation[];
+  /** Who chose the cards: Gemini or the built-in local engine. */
+  engine?: "gemini" | "local";
 };
 
 export type Conversation = {
