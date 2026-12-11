@@ -81,10 +81,13 @@ export function ReviewsSection({ fragranceId }: { fragranceId: string }) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [insight, setInsight] = useState<ReviewInsight | null>(null);
   const [loadingInsight, setLoadingInsight] = useState(false);
+  const [insightLimited, setInsightLimited] = useState(false);
+  const [writeMessage, setWriteMessage] = useState<string | null>(null);
 
   const signature = reviews.map((review) => `${review.id}:${review.updatedAt}`).join("|");
 
   useEffect(() => {
+    setInsightLimited(false);
     if (reviews.length < 3) {
       setInsight(null);
       return;
@@ -107,7 +110,13 @@ export function ReviewsSection({ fragranceId }: { fragranceId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fragranceId, reviews }),
     })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => {
+        if (response.status === 429) {
+          if (active) setInsightLimited(true);
+          return null;
+        }
+        return response.ok ? response.json() : null;
+      })
       .then((data: ReviewInsight | null) => {
         if (!active || !data) return;
         setInsight(data);
@@ -147,7 +156,20 @@ export function ReviewsSection({ fragranceId }: { fragranceId: string }) {
     setOpen(true);
   }
 
-  function save() {
+  async function save() {
+    // Signed-in writes use the gate route, so one address cannot flood the table.
+    if (store.account.userId) {
+      try {
+        const gate = await fetch("/api/review-write", { method: "POST" });
+        if (gate.status === 429) {
+          setWriteMessage("Too many requests. Try again in a minute.");
+          return;
+        }
+      } catch {
+        /* Offline: the local copy below still stands. */
+      }
+    }
+    setWriteMessage(null);
     store.upsertReview({
       fragranceId,
       rating: draft.rating,
@@ -294,6 +316,9 @@ export function ReviewsSection({ fragranceId }: { fragranceId: string }) {
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
                 Cancel
               </button>
+              {writeMessage ? (
+                <span className="w-full text-[11.5px] text-ink-soft">{writeMessage}</span>
+              ) : null}
               {mine ? (
                 <button
                   type="button"
@@ -320,7 +345,11 @@ export function ReviewsSection({ fragranceId }: { fragranceId: string }) {
             ) : null}
           </div>
 
-          {reviews.length < 3 ? (
+          {insightLimited ? (
+            <p className="mt-2 text-[12px] text-ink-soft">
+              Too many requests. Try again in a minute. Your reviews are still shown below.
+            </p>
+          ) : reviews.length < 3 ? (
             <p className="mt-2 text-[12px] text-ink-soft">Not enough reviews yet</p>
           ) : loadingInsight && !insight ? (
             <p className="mt-2 text-[12px] text-ink-soft">Reading the reviews…</p>

@@ -166,6 +166,20 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
           Email me a sign-in link
         </button>
 
+        {mode === "sign-up" ? (
+          <p className="text-center text-[11px] leading-relaxed text-ink-soft">
+            By creating an account you agree to the{" "}
+            <Link href="/terms" className="link">
+              Terms of Service
+            </Link>{" "}
+            and the{" "}
+            <Link href="/privacy" className="link">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        ) : null}
+
         <p className="text-center text-[12px] text-ink-soft">
           {mode === "sign-up" ? (
             <>

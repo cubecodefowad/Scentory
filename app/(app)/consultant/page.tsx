@@ -119,13 +119,15 @@ export default function ConsultantPage() {
         }));
 
         let answer: ConsultAnswer | null = null;
+        let limited = false;
         try {
           const response = await fetch("/api/consult", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message: trimmed, history, prefs, ownedIds }),
           });
-          if (response.ok) answer = (await response.json()) as ConsultAnswer;
+          if (response.status === 429) limited = true;
+          else if (response.ok) answer = (await response.json()) as ConsultAnswer;
         } catch {
           /* The local answer below stands. */
         }
@@ -157,6 +159,14 @@ export default function ConsultantPage() {
             followUp: needsClarification ? result.followUp : null,
             chips: needsClarification ? clarifyChips() : [],
             needsClarification,
+          };
+        }
+
+        if (limited) {
+          answer = {
+            ...answer,
+            mode: "local",
+            intro: `Too many requests. Try again in a minute. ${answer.intro}`,
           };
         }
 

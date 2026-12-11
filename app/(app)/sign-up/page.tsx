@@ -1,6 +1,10 @@
 import { AuthPanel } from "@/components/AuthPanel";
 
-export const metadata = { title: "Create an account — Scentory" };
+export const metadata = {
+  title: "Create an account",
+  description: "Create a Scentory account to keep your collection, journal and reviews across devices.",
+  alternates: { canonical: "/sign-up" },
+};
 
 export default function SignUpPage() {
   return (

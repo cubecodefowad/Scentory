@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getExternalReviews } from "@/lib/external-reviews";
+import { guardAiRequest } from "@/lib/rate-limit";
+import { getServerSupabase } from "@/lib/supabase/server";
 import {
   localInsight,
   validThemes,
@@ -164,6 +166,17 @@ async function geminiThemes(
 }
 
 export async function POST(request: Request) {
+  let userId: string | null = null;
+  try {
+    const supabase = await getServerSupabase();
+    const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+    userId = data.user?.id ?? null;
+  } catch {
+    /* No session: the IP limit still applies. */
+  }
+  const limited = guardAiRequest(request, userId);
+  if (limited) return limited;
+
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const fragranceId =
     typeof body?.fragranceId === "string" ? body.fragranceId.slice(0, 120) : "";

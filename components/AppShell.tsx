@@ -191,6 +191,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
+        <footer className="mx-auto w-full max-w-[1080px] px-5 pb-6 sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-[11.5px] text-ink-soft">
+            <span>© 2026 Scentory</span>
+            <Link href="/terms" className="link">
+              Terms
+            </Link>
+            <Link href="/privacy" className="link">
+              Privacy
+            </Link>
+            <span className="sm:ml-auto">Data: 10ML Fragrance Index</span>
+          </div>
+        </footer>
+
         <nav
           className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
           aria-label="Primary"

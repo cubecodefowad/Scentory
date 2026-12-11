@@ -169,6 +169,18 @@ API: `GET /api/weather?city=Riyadh`, `POST /api/consult`, `POST /api/narrate`.
   an empty array today. Fragrantica's known terms are non-commercial only, so nothing is
   downloaded or bundled. The UI and the analysis work with zero external reviews.
 
+## Limits and safety
+
+- `lib/rate-limit.ts` holds one in-memory token bucket per key and the limit values: about
+  20 AI requests per 10 minutes per IP, 60 per hour per signed-in user, and 30 review writes
+  per minute per IP. A blocked call returns 429 with a `Retry-After` header; the consultant
+  and the review summary show a plain message and fall back to local mode.
+- In-memory buckets reset when the server restarts, and each process keeps its own. In
+  production behind several instances, use Upstash Redis (or another shared store) with the
+  same limits.
+- `/terms` and `/privacy` are honest starting drafts. Cube must review them, and a lawyer
+  should check them, before launch. Both carry a draft note and a last-updated date.
+
 ## Design notes
 
 See `DESIGN.md`: near-white and near-black neutrals, one accent, a system sans, flat cards with
