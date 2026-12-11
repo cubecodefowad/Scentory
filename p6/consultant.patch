@@ -1,0 +1,26 @@
+diff --git a/app/(app)/consultant/page.tsx b/app/(app)/consultant/page.tsx
+index c00d50d..a2c3ad9 100644
+--- a/app/(app)/consultant/page.tsx
++++ b/app/(app)/consultant/page.tsx
+@@ -438,8 +438,9 @@ export default function ConsultantPage() {
+             </div>
+           )}
+ 
++          {/* Sticky on a phone, so the input stays above the fixed tab bar. */}
+           <form
+-            className="mt-5"
++            className="sticky bottom-[68px] z-20 -mx-1 mt-5 rounded-2xl bg-paper/95 px-1 pb-1 pt-2 backdrop-blur-md lg:static lg:bottom-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:backdrop-blur-none"
+             onSubmit={(event) => {
+               event.preventDefault();
+               send(input);
+@@ -460,8 +461,8 @@ export default function ConsultantPage() {
+                     send(input);
+                   }
+                 }}
+-                placeholder="Ask about a scent, a season, a note, or a house…"
+-                className="textarea max-h-[140px] min-h-[42px] resize-none border-0 bg-transparent px-2.5 py-2 text-[14px] focus:shadow-none"
++                placeholder="Ask about a scent, note or house…"
++                className="textarea max-h-[140px] min-h-[44px] resize-none border-0 bg-transparent px-2.5 py-2.5 text-[14px] focus:shadow-none"
+               />
+               <button
+                 type="submit"
