@@ -1,0 +1,33 @@
+diff --git a/lib/types.ts b/lib/types.ts
+index a8f22d3..e0efb8d 100644
+--- a/lib/types.ts
++++ b/lib/types.ts
+@@ -167,3 +167,28 @@ export type ScoredFragrance = {
+   seasonFit: { season: string; fit: number }[];
+   occasions: { occasion: string; fit: number }[];
+ };
++
++/** A review written in the app. Only real user reviews live here. */
++export type Review = {
++  id: string;
++  userId: string;
++  fragranceId: string;
++  rating: number;
++  longevity: number | null;
++  projection: number | null;
++  sillage: number | null;
++  wouldBuyAgain: boolean | null;
++  occasion: string;
++  text: string;
++  createdAt: string;
++  updatedAt: string;
++};
++
++/** A review from a licensed external dataset. Empty until a licence is agreed. */
++export type ExternalReview = {
++  id: string;
++  fragranceId: string;
++  source: string;
++  rating: number | null;
++  text: string;
++};
