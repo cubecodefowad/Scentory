@@ -178,7 +178,7 @@ export function AuthPanel({ mode }: { mode: "sign-in" | "sign-up" }) {
             By creating an account you agree to the{" "}
             <Link href="/terms" className="link">
               Terms of Service
-            </link>{" "}
+            </Link>{" "}
             and the{" "}
             <Link href="/privacy" className="link">
               Privacy Policy
