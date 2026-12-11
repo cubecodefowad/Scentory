@@ -114,7 +114,8 @@ personal records stay in `localStorage`. Accounts switch on as soon as both valu
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    ```
 
-5. Restart the app.
+5. Restart the app. The two `NEXT_PUBLIC_*` values are baked in at build time, so after you
+   change them run `next build` and then restart; a restart alone keeps the old values.
 
 Magic links need the site URL in **Authentication → URL Configuration**. For fast local
 testing, turn off **Confirm email** in **Authentication → Providers → Email**; otherwise each

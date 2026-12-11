@@ -94,9 +94,9 @@ export default async function AccountPage() {
   return (
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="label">Account</p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
+          <h1 className="mt-1.5 break-words text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
             {user.email}
           </h1>
           <p className="mt-2 text-[13px] text-ink-soft">
