@@ -40,6 +40,11 @@ export function composeIntro(
   return parts.join(" ");
 }
 
+/** Chips for the one question asked when the message names nothing rankable. */
+export function clarifyChips(): string[] {
+  return ["Dry and smoky", "Clean and citrusy", "Warm and sweet", "Fresh and green"];
+}
+
 export function followUpChips(requirements: Requirements): string[] {
   const chips = ["Make it cheaper", "More versatile", "Less sweet", "Something warmer"];
   if (requirements.seasons.length === 0) chips.unshift("For winter evenings");
